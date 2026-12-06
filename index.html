@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>al_witify</title>
+<style>
+/* ===== THEME / CSS : START ===== */
+:root{--bg:#f3ead8;--paper:#fbf6ea;--sand:#e9dcc2;--line:#dccfb4;--ink:#3b2f25;--soft:#7a6a58;--brown:#7a5638;--green:#5f8a5a;--greenbg:#e3eed8;--red:#b5574a;--redbg:#f6ddd3;--shadow:0 2px 10px rgba(90,65,40,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;overflow-x:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.hidden{display:none!important}
+/* home */
+.brand{font:600 clamp(2.4rem,11vw,3.6rem)/1.1 Georgia,"Iowan Old Style","Palatino Linotype",serif;text-align:center;color:var(--brown);letter-spacing:.02em;margin:0;padding:44px 0 6px}
+.tag{text-align:center;color:var(--soft);margin:0 0 28px;font-size:.95rem}
+.cats{display:grid;gap:14px;padding-bottom:40px}
+.cat{width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow);transition:transform .15s,background .15s}
+.cat:active{transform:scale(.985);background:var(--sand)}
+.cat b{display:block;font:600 1.35rem/1.3 Georgia,serif;color:var(--ink)}
+.cat .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.9rem;color:var(--soft)}
+.cat .done{color:var(--green);font-weight:600}
+.bar{height:6px;border-radius:6px;background:var(--sand);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:6px;transition:width .45s ease}
+/* quiz header */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+.top .row{display:flex;align-items:center;gap:10px}
+.home-btn{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;font-size:.95rem;color:var(--brown);white-space:nowrap}
+.top h2{flex:1;margin:0;font:600 1.05rem/1.2 Georgia,serif;text-align:center;min-width:0}
+.count{font-size:.9rem;color:var(--soft);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+/* cards */
+.feed{padding:16px 0 8px;display:grid;gap:16px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 16px;box-shadow:var(--shadow)}
+.qn{font-size:.85rem;color:var(--soft);margin-bottom:6px}
+.qt{white-space:pre-line;font-weight:600;overflow-wrap:anywhere}
+.lab{white-space:pre-line;background:var(--sand);border-left:4px solid var(--brown);border-radius:10px;padding:10px 12px;margin:12px 0 0;font-size:.93rem;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;background:#fffaf0;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px;overflow-wrap:anywhere;transition:background .2s,border-color .2s}
+.opt .mk{flex:none;width:1.3em;font-weight:700}
+.opt:not(:disabled):active{background:var(--sand)}
+.opt:disabled{cursor:default;opacity:1}
+.opt.ok{background:var(--greenbg);border-color:var(--green)}
+.opt.bad{background:var(--redbg);border-color:var(--red)}
+.opt.ok .mk{color:var(--green)}.opt.bad .mk{color:var(--red)}
+.opt.dim{opacity:.6}
+.res{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.st{font-weight:700;margin-bottom:6px}.st.ok{color:var(--green)}.st.bad{color:var(--red)}
+.ex{direction:rtl;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
+.ex strong{color:var(--brown)}
+.src{direction:rtl;text-align:right;margin-top:10px;font-size:.9rem;color:var(--soft)}
+.end{text-align:center;padding:18px 0 48px}
+.reset{background:transparent;border:1.5px solid var(--red);color:var(--red);border-radius:14px;padding:12px 22px;min-height:48px}
+/* confirm */
+.ov{position:fixed;inset:0;background:rgba(59,47,37,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.dlg{background:var(--paper);border-radius:18px;padding:22px 20px;max-width:360px;width:100%;direction:rtl;text-align:right;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.dlg p{margin:0 0 18px;font-weight:600}
+.dlg .btns{display:flex;gap:10px}
+.dlg button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fffaf0}
+.dlg .go{background:var(--red);border-color:var(--red);color:#fff}
+.heart{position:fixed;left:0;top:0;pointer-events:none;z-index:50;line-height:1;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== THEME / CSS : END ===== */
+</style>
+</head>
+<body>
+<main id="home" class="wrap">
+  <h1 class="brand">al_witify</h1>
+  <p class="tag">Medical MCQs</p>
+  <div class="cats" id="cats"></div>
+</main>
+<main id="quiz" class="wrap hidden">
+  <div class="top">
+    <div class="row"><button class="home-btn" id="homeBtn">← Home</button><h2 id="qTitle"></h2><span class="count" id="qCount"></span></div>
+    <div class="bar"><i id="qBar"></i></div>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="end"><button class="reset" id="resetBtn">Reset Progress</button></div>
+</main>
+<div class="ov hidden" id="ov" role="dialog" aria-modal="true"><div class="dlg"><p>هل تريد بالتأكيد إعادة تقدم هذا القسم إلى الصفر؟</p><div class="btns"><button id="noBtn">إلغاء</button><button class="go" id="yesBtn">إعادة التقدم</button></div></div></div>
+
+<script>
+/* ===== QUIZ DATA : START =====
+   Each question: id (stable, used for saved progress), question, lab (optional, shown under the question),
+   options[], correctAnswer (index in options, 0-based), explanation, pages[] (page numbers only).
+   To edit/add content change only this block; keep ids unique and never reuse an old id. */
+const categories = [
+  {key:"hypocalcemia", title:"↓ Hypocalcemia"},
+  {key:"hypercalcemia", title:"↑ Hypercalcemia"},
+  {key:"hypokalemia", title:"↓ Hypokalemia"},
+  {key:"hyperkalemia", title:"↑ Hyperkalemia"}
+];
+const quizData = {
+  "hypocalcemia": [
+    {
+      "id": "hypoca-01",
+      "question": "76-year-old male with history of acute kidney failure and presented with seizures and hypotension. What's the most likely cause of his complaining:",
+      "options": [
+        "a. Sepsis.",
+        "b. Drugs.",
+        "c. Granulomas.",
+        "d. Hyperphosphatemia."
+      ],
+      "correctAnswer": 3,
+      "explanation": "المريض عنده فشل كلوي حاد (acute kidney failure)، وبالـفشل الكلوي الكلى ما تكدر تطرح الفوسفات فترتفع نسبته بالدم (Hyperphosphatemia). الفوسفات العالي يرتبط بالكالسيوم ويترسب بالأنسجة والعظام، فينخفض الكالسيوم بالدم بشكل حاد ويسوي تشنجات (seizures) وهبوط بالضغط (hypotension).",
+      "pages": [
+        7
+      ]
+    },
+    {
+      "id": "hypoca-02",
+      "question": "The cause of hypocalcemia in sepsis and severe burns is:",
+      "options": [
+        "a. Impaired secretion of PTH.",
+        "b. Deposit of calcium in the tissue.",
+        "c. Hypomagnesemia.",
+        "d. Vitamin D deficiency."
+      ],
+      "correctAnswer": 0,
+      "explanation": "بالمحاضرة مذكور نصاً إنو بحالات تسمم الدم (Sepsis) والحروق الشديدة (severe burns)، السبب الرئيسي لنقص الكالسيوم هو ضعف أو نقص بإفراز هرمون الباراثايرويد (Impaired secretion of PTH) ويا نقص تصنيع فيتامين D النشط ومقاومة الأنسجة للهرمون.",
+      "pages": [
+        8
+      ]
+    },
+    {
+      "id": "hypoca-03",
+      "question": "Pseudohypoparathyroidism biochemically characterized by:",
+      "options": [
+        "a. Hypocalcemia, hypophosphatemia and elevated PTH.",
+        "b. Hypocalcemia, hypomagnesemia and decrease PTH.",
+        "c. Hypocalcemia, hyperphosphatemia and elevated PTH.",
+        "d. Hypercalcemia, hypermagnesemia and decrease PTH."
+      ],
+      "correctAnswer": 2,
+      "explanation": "بمرض (Pseudohypoparathyroidism) الغدة تفرز هرمون PTH هواية بس الكلى والعظام ما تستجيب اله (مقاومة للهرمون)، فبالتالي الكالسيوم ينخفض (Hypocalcemia)، والفوسفات ما ينطرح بالبول فيرتفع (Hyperphosphatemia)، والغدة تحاول تعوض فتزيد إفراز الـ PTH فيكون مرتفع (Elevated PTH).",
+      "pages": [
+        7,
+        15,
+        32
+      ]
+    },
+    {
+      "id": "hypoca-04",
+      "question": "A 30-year-old woman develops perioral numbness and muscle cramps 24 hours after thyroidectomy. Labs show: • Calcium: 6.9 mg/dL QT prolongation on ECG. Best immediate treatment?",
+      "options": [
+        "A. Oral calcium carbonate",
+        "B. Vitamin D supplementation",
+        "C. IV calcium gluconate",
+        "D. IV magnesium sulfate."
+      ],
+      "correctAnswer": 2,
+      "explanation": "المريضة صار عدها نقص كالسيوم حاد وبي أعراض واضحة (خدر حول الفم وتشنجات عضلية) بعد عملية الغدة الدرقية، وفوكاها الكالسيوم نازل جوة 7.5 (6.9 mg/dL) وعندها استطالة بالـ QT بالتخطيط. بهيج حالة طارئة لازم ننطي كالسيوم بالوريد فوراً (IV calcium gluconate) حتى نمنع التشنجات الخطيرة أو توقف القلب.",
+      "pages": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": "hypoca-05",
+      "question": "A 70-year-old woman with osteoporosis presents with asymptomatic hypocalcemia. Calcium is 7.8 mg/dL. Which is the most appropriate management?",
+      "options": [
+        "A. IV calcium gluconate",
+        "B. Oral calcium and vitamin D",
+        "C. Calcitonin",
+        "D. Bisphosphonates."
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريضة ما عدها أي أعراض (asymptomatic) ونسبة الكالسيوم عدها 7.8 mg/dL (يعني نقص بسيط ومو حاد خطير فوق 7.5)، فما تحتاج إبر بالوريد وإنما علاجها الأفضل هو حبوب كالسيوم وفيتامين D عن طريق الفم (Oral calcium and vitamin D).",
+      "pages": [
+        29,
+        25
+      ]
+    },
+    {
+      "id": "hypoca-06",
+      "question": "A patient with chronic alcoholism presents with hypocalcemia refractory to calcium replacement. Which electrolyte abnormality must be corrected first?",
+      "options": [
+        "A. Hypokalemia",
+        "B. Hypophosphatemia",
+        "C. Hyponatremia",
+        "D. Hypomagnesemia."
+      ],
+      "correctAnswer": 3,
+      "explanation": "الإدمان المزمن على الكحول (chronic alcoholism) هو من أشهر أسباب نقص المغنيسيوم (Hypomagnesemia). ونقص المغنيسيوم يخلي الجسم ما يستجيب لهرمون PTH ويقلل إفرازه، فلو تنطي كالسيوم للصبح ما راح يتصلح إذا ما تعالج نقص المغنيسيوم بالبداية.",
+      "pages": [
+        9,
+        28
+      ]
+    },
+    {
+      "id": "hypoca-07",
+      "question": "A patient receiving massive blood transfusion develops hypocalcemia. What is the most likely cause?",
+      "options": [
+        "A. Citrate binding calcium",
+        "B. increase urinary calcium loss.",
+        "C. Vitamin D deficiency",
+        "D. Hypoparathyroidism"
+      ],
+      "correctAnswer": 0,
+      "explanation": "أكياس الدم المخزونة بالمصرف يخلون بيها مادة السيترات (Citrate) حتى تمنع تخثر الدم. من ننطي كميات دم كبيرة للمريض (massive blood transfusion)، هاي السيترات ترتبط بالكالسيوم الحر بالدم وتقلل نسبته الفعالة.",
+      "pages": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "hypoca-08",
+      "question": "A 45-year-old woman develops tingling around the mouth and finger spasms two days after thyroid surgery. Most likely cause of hypocalcemia:",
+      "options": [
+        "A. Vitamin D deficiency",
+        "B. Hypoparathyroidism",
+        "C. Hyperparathyroidism",
+        "D. Renal failure"
+      ],
+      "correctAnswer": 1,
+      "explanation": "الغدد جارات الدرقية (Parathyroid glands) مكانها كلش قريب وملاصق للغدة الدرقية، فبعمليات استئصال الغدة الدرقية (thyroid surgery) ممكن تتأذى أو ينقطع عنها الدم مؤقتاً أو تنشال، فيقل هرمون PTH ويصير عند المريضة قصور جارات الدرقية (Hypoparathyroidism) وتطلع عندها أعراض التنميل والتشنج.",
+      "pages": [
+        5
+      ]
+    },
+    {
+      "id": "hypoca-09",
+      "question": "A 42-year-old man with acute pancreatitis develops hypocalcemia. Most likely mechanism:",
+      "options": [
+        "A. Decreased intestinal absorption",
+        "B. Saponification of fat",
+        "C. Low dietary intake",
+        "D. Insulin therapy"
+      ],
+      "correctAnswer": 1,
+      "explanation": "بالتهاب البنكرياس الحاد (Acute pancreatitis)، إنزيمات البنكرياس تطلع وتكسر الدهون بالبطن إلى أحماض دهنية حرة، وهاي الأحماض تتحد ويا الكالسيوم وتكون \"صابون الكالسيوم\" (Saponification of fat / precipitation of calcium soaps)، فينسحب الكالسيوم من الدم وتقل نسبته.",
+      "pages": [
+        8
+      ]
+    },
+    {
+      "id": "hypoca-10",
+      "question": "A 46-year-old woman presents with tingling around her mouth and cramping of her hands two days after a total thyroidectomy. On examination, tapping over the facial nerve causes twitching of the facial muscles. Most likely diagnosis:",
+      "options": [
+        "A. Vitamin D deficiency",
+        "B. Acute hypoparathyroidism",
+        "C. Pseudohypoparathyroidism",
+        "D. Hypomagnesemia"
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريضة سوت عملية استئصال كامل للغدة الدرقية (total thyroidectomy) قبل يومين، وصار عدها تنميل حول الفم وتشنج بالإيدين وعلامة شيفوستيك إيجابية (tapping over facial nerve causes twitching)، وهذا كله يثبت إنو صار عدها قصور حاد بالغدد جارات الدرقية بعد العملية (Acute hypoparathyroidism).",
+      "pages": [
+        5,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "hypoca-11",
+      "question": "A 22-year-old woman arrives after a tonic-clonic seizure. She has perioral numbness. ECG shows a prolonged QT interval. Serum calcium is low; magnesium and phosphate are normal. Most likely diagnosis:",
+      "options": [
+        "A. Hypocalcemia due to hypomagnesemia",
+        "B. Hypocalcemia due to respiratory alkalosis",
+        "C. Primary hypocalcemia",
+        "D. Hyperparathyroidism"
+      ],
+      "correctAnswer": 2,
+      "explanation": "الأعراض الموجودة عند المريضة (نوبة صرع tonic-clonic، خدر حول الفم، واستطالة QT بالتخطيط ويا انخفاض الكالسيوم) هي الأعراض الكلاسيكية لنقص الكالسيوم نفسه (صفحة 13-14). ونستبعد بقية الخيارات لأن المغنيسيوم طبيعي (فنستبعد A)، وماكو أي ذكر لفرط التنفس أو القلاء التنفسي ولا الكالسيوم الكلي ينزل بيها (فنستبعد B)، وفرط جارات الدرقية (D) يرفع الكالسيوم ما ينزله، فالجواب الأنسب هو (Primary hypocalcemia).",
+      "pages": [
+        13,
+        14,
+        22
+      ]
+    },
+    {
+      "id": "hypoca-12",
+      "question": "A 62-year-old man with chronic kidney disease has muscle cramps and bone pain. Labs show low calcium, high phosphate, and low vitamin D levels. PTH is elevated. Most likely diagnosis:",
+      "options": [
+        "A. Vitamin D deficiency due to malabsorption",
+        "B. Secondary hyperparathyroidism from CKD",
+        "C. Primary hypoparathyroidism",
+        "D. Hypocalcemia due to pancreatitis"
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريض عنده عجز كلوي مزمن (CKD)، فالكلى ما تكدر تصنع فيتامين D النشط ولا تكدر تطرح الفوسفات (فالفوسفات يرتفع والكالسيوم ينزل). استجابةً لهذا النقص بالكالسيوم، الغدد جارات الدرقية تشتغل زايد وتفرز PTH بكميات عالية حتى تعوض، وهذه الحالة نسميها فرط جارات الدرقية الثانوي بسبب العجز الكلوي (Secondary hyperparathyroidism from CKD).",
+      "pages": [
+        7,
+        23
+      ]
+    },
+    {
+      "id": "hypoca-13",
+      "question": "A31 year-old-man with chronic renal failure underwent parathyroidectomy for parathyroid hyperplasia. One week postoperative he compalining from numbness or tingling of the perioral region, fingertips, and toes at time of examination in emergency department he suddenly developed tetany and seizure. Physical examination vital signs ; blood pressure 95/60 mmHg, pulse rate 55 bpm,temprature 36.7 C . He is irritable and laboratory tests revealed normal compelet blood counts , total serum calcium 6.5 mg/dl and hypophsphetemia; Whats the most likely diagnosis:",
+      "options": [
+        "a. autoimmune polyendocrinopathy-candidiasis-ectodermal dystrophy (APECED).",
+        "b. Vitamin D Deficiency",
+        "c. Pseudohypoparathyroidism type la",
+        "d. Hungry Bone Syndrome"
+      ],
+      "correctAnswer": 3,
+      "explanation": "المريض عنده فشل كلوي مزمن وسوة عملية استئصال للغدد جارات الدرقية المتضخمة (parathyroidectomy)، وبعد أسبوع صار عنده نقص كالسيوم شديد (6.5 mg/dL) ويا نقص بالفوسفات (hypophosphatemia)! بالمحاضرة مذكور نصاً إنو نقص الكالسيوم الشديد بعد استئصال جارات الدرقية إذا كان مصحوب بنقص الفوسفات فهذا سببه متلازمة العظم الجائع (Hungry Bone Syndrome) لأن العظام تبدي تسحب الكالسيوم والفوسفات بسرعة من الدم.",
+      "pages": [
+        5
+      ]
+    },
+    {
+      "id": "hypoca-14",
+      "question": "Youe are asked to interpritated the result of labrotary tests for patients with hypocalcemia to identify the causes of hypocalcemia and the values was : Parathyroid hormone is high, phosphate is high, alkaline phosphatase is high, 25 hydroxyvitamine D is low. Whats the most likely cause of his hypocalcemia?",
+      "options": [
+        "a. Vitamine D deficincey.",
+        "b. Kideny disease.",
+        "c. Hypomagnesemia.",
+        "d. Hypoparathyrodisim."
+      ],
+      "correctAnswer": 1,
+      "explanation": "المفتاح الذهبي بهذا السؤال هو إنو الفوسفات مرتفع (phosphate is high) ويا ارتفاع هرمون PTH وانخفاض فيتامين D! بالمحاضرة صفحة 23 يكول إنو أمراض الكلى المزمنة (Kidney disease) هي الحالة الوحيدة اللي بيها نقص الكالسيوم وارتفاع PTH يترافق ويا ارتفاع الفوسفات (بينما بنقص فيتامين D العادي الفوسفات يكون منخفض).",
+      "pages": [
+        23
+      ]
+    },
+    {
+      "id": "hypoca-15",
+      "question": "Chvostek sign positive in:",
+      "options": [
+        "a. Hypercalcemia.",
+        "b. Hypokalemia.",
+        "c. Hypophosphetemia.",
+        "d. Hypocalcemia."
+      ],
+      "correctAnswer": 3,
+      "explanation": "علامة شيفوستيك (Chvostek sign) هي تقلص عضلات الوجه من نطرق العصب الوجهي كدام الأذن، وتطلع إيجابية بحالات التهيج العصبي العضلي الناتج عن نقص الكالسيوم بالدم (Hypocalcemia).",
+      "pages": [
+        13,
+        14
+      ]
+    },
+    {
+      "id": "hypoca-16",
+      "question": "Parathyroid hormone (PTG) action;",
+      "options": [
+        "a. Increases serum calcium and decreases serum phosphate.",
+        "b. Increases serum calcium and serum phosphate.",
+        "c. Inhibits bone resorption.",
+        "d. Decrease serum calcium and ecrease serum phosphate."
+      ],
+      "correctAnswer": 0,
+      "explanation": "وظيفة هرمون الباراثايرويد (PTH) الأساسية هي رفع مستوى الكالسيوم بالدم (عن طريق العظم والكلى والأمعاء)، وبنفس الوقت يزيد طرح الفوسفات بالبول فيقلل مستوى الفوسفات بالدم (Increases serum calcium and decreases serum phosphate).",
+      "pages": [
+        3,
+        21
+      ]
+    },
+    {
+      "id": "hypoca-17",
+      "question": "All of the following are related to hypocalcemia except: -",
+      "options": [
+        "A-Hypocalcemia virtually impact any organ and system",
+        "B-Chronic hypocalcemia may present as life threatening situation.",
+        "C-Chronic hypocalcemia may be asymptomatic.",
+        "D-Hypocalcemia caused by alteration of the parathyroid hormone."
+      ],
+      "correctAnswer": 1,
+      "explanation": "السؤال يريد الجملة الخطأ (EXCEPT). بالمحاضرة صفحة 25 مذكور إنو الأعراض المهددة للحياة (life-threatening) تصير بنقص الكالسيوم الحاد والشديد (acute and severe)، أما نقص الكالسيوم المزمن (Chronic) فيكون عادةً بدون أعراض أو بأعراض كلش خفيفة لأن الجسم متعود عليه تدريجياً، لذلك العبارة B هي الخاطئة.",
+      "pages": [
+        25,
+        13
+      ]
+    },
+    {
+      "id": "hypoca-18",
+      "question": "All of the following are true about chronic hypocalcemia except: -",
+      "options": [
+        "A-Paresthesia, numbness and tingling sensation are the most frequent clinical manifestations.",
+        "B-low serum calcium levels and low PTH are the hallmark of the disease.",
+        "C-Assessment of serum magnesium is needed in every patient.",
+        "D-No need for magnesium correction during treatment."
+      ],
+      "correctAnswer": 3,
+      "explanation": "السؤال يريد العبارة الخطأ (EXCEPT). بالمحاضرة مذكور بأكثر من مكان إنو لازم نقيس المغنيسيوم، وإذا جان منخفض مستحيل يتصلح الكالسيوم بدون ما نصحح المغنيسيوم أولاً، فالعبارة D اللي تكول \"ماكو حاجة لتصحيح المغنيسيوم أثناء العلاج\" هي خطأ مية بالمية.",
+      "pages": [
+        9,
+        21,
+        28
+      ]
+    },
+    {
+      "id": "hypoca-19",
+      "question": "All of the following are acquired causes of hypocalcemia except: -",
+      "options": [
+        "A-Hypomagnesemia.",
+        "B-Hypermagnesemia.",
+        "C-Blood transfusion.",
+        "D-Wilson disease."
+      ],
+      "correctAnswer": 3,
+      "explanation": "كل من نقص المغنيسيوم (A)، وفرط المغنيسيوم بسبب العلاج (B)، ونقل الدم (C) هي أسباب مكتسبة (Acquired) لنقص الكالسيوم. بينما داء ويلسون (Wilson disease) المذكور بصفحة 5 ضمن أمراض الخزن اللي تدمر الغدد جارات الدرقية هو مرض وراثي (Genetic/Inherited) مو مكتسب، فلهذا هو الجواب المستثنى (EXCEPT).",
+      "pages": [
+        5,
+        6,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "hypoca-20",
+      "question": "All of the following drugs causing hypocalcemia except: -",
+      "options": [
+        "A-Thiazide diuretics.",
+        "B-Anticonvulsant.",
+        "C-Calcitonin.",
+        "D-Magnesium sulphate."
+      ],
+      "correctAnswer": 0,
+      "explanation": "بالمحاضرة مذكور إنو مضادات الصرع (Anticonvulsant) تسوي نقص فيتامين D ونقص كالسيوم (صفحة 22)، والكالسيتونين (Calcitonin) يثبط تحرر الكالسيوم من العظم (صفحة 8)، وإعطاء كبريتات المغنيسيوم (Magnesium sulphate) بجرعات عالية يثبط هرمون PTH ويسوي نقص كالسيوم (صفحة 9). أما مدرات الثيازايد (Thiazide diuretics) فبالعكس تقلل طرح الكالسيوم بالبول وترفع الكالسيوم ما تنزله، فلهذا هي الجواب الصحيح (EXCEPT).",
+      "pages": [
+        8,
+        9,
+        22
+      ]
+    },
+    {
+      "id": "hypoca-21",
+      "question": "In patient with hypocalcemia all are true EXCEPT:",
+      "options": [
+        "A. Acute hypocalcemia usually asymptomatic.",
+        "B. Low serum calcium levels and low PTH are the hallmark of the disease.",
+        "C. Assessment of serum magnesium is needed in every patient.",
+        "D. Calcium is essential for muscle contraction and neurotransmitter release.",
+        "E. Calcium less than 8.5 mg/dL is diagnostic."
+      ],
+      "correctAnswer": 0,
+      "explanation": "السؤال يريد العبارة الخاطئة (EXCEPT). بالمحاضرة صفحة 25 و 26 مذكور إنو نقص الكالسيوم الحاد (Acute hypocalcemia) يجي بأعراض واضحة وممكن تكون خطيرة ومهددة للحياة حتى بمستويات ما تسوي أعراض بالمزمن، فكلمة \"usually asymptomatic\" (عادة بدون أعراض) هي الغلط.",
+      "pages": [
+        25,
+        26,
+        4
+      ]
+    },
+    {
+      "id": "hypoca-22",
+      "question": "Drugs that causes hypomagnesemia include all of the following EXCEPT:",
+      "options": [
+        "A. Loop and thiazide diuretics",
+        "B. Proton pump inhibitors",
+        "C. Aminoglycoside antibiotics",
+        "D. Azithromycin"
+      ],
+      "correctAnswer": 3,
+      "explanation": "بالمحاضرة صفحة 9 مذكور إنو المدرات (Diuretics) والمضادات الحيوية من نوع الأمينوغليكوزيد (Aminoglycosides) تسبب نقص المغنيسيوم، وكذلك مثبطات مضخة البروتون (PPIs) معروفة بتقليل امتصاص المغنيسيوم، بينما المضاد الحيوي أزيثروميسين (Azithromycin) ما يسبب نقص بالمغنيسيوم، فلهذا هو الاستثناء.",
+      "pages": [
+        9
+      ]
+    },
+    {
+      "id": "hypoca-23",
+      "question": "Causes of hypomagnesemia include all of the following EXCEPT:",
+      "options": [
+        "A. Chronic pancreatitis",
+        "B. Acute diarrhea",
+        "C. Chronic diarrhea",
+        "D. Hungry bone syndrome"
+      ],
+      "correctAnswer": 1,
+      "explanation": "بالمحاضرة صفحة 9 و 29 مذكور إنو سوء الامتصاص (Malabsorption) والفقدان المستمر المزمن من الجهاز الهضمي (ongoing gastrointestinal losses) مثل التهاب البنكرياس المزمن والإسهال المزمن، وكذلك متلازمة العظم الجائع (Hungry bone syndrome) تسحب المعادن وتسبب نقص المغنيسيوم. أما الإسهال الحاد المؤقت (Acute diarrhea) فما يلحك يسوي نقص مهم ومستمر بالمغنيسيوم.",
+      "pages": [
+        9,
+        29
+      ]
+    },
+    {
+      "id": "hypoca-24",
+      "question": "A 54-year-old man with decompensated liver cirrhosis is evaluated during routine follow-up. He is completely asymptomatic, and Chvostek and Trousseau signs are negative. Laboratory tests show:\n• Total serum calcium: 7.2 mg/dL • Serum albumin: 2.0 g/dL • Serum magnesium: 2.0 mg/dL • ECG: Normal QT interval.\nWhat is the most appropriate management?",
+      "options": [
+        "A. Administer IV calcium gluconate immediately",
+        "B. Start oral calcium carbonate and vitamin D",
+        "C. Reassure the patient as corrected calcium is normal",
+        "D. Administer IV magnesium sulfate"
+      ],
+      "correctAnswer": 2,
+      "explanation": "المريض عنده تشمع كبد والألبومين نازل (2.0 g/dL). حسب معادلة التصحيح بالمحاضرة (صفحة 19 و 25)، كل نقص 1 g/dL بالألبومين ينزل الكالسيوم الكلي بمقدار 0.8 mg/dL. هنا الألبومين نازل درجتين عن الطبيعي (4 - 2 = 2)، فنضيف 1.6 للكالسيوم المقاس (7.2 + 1.6 = 8.8 mg/dL)، وهذا ضمن المعدل الطبيعي (8.5 - 10.5)! وبما إنو ماكو أعراض والتخطيط طبيعي، بس نطمن المريض وما يحتاج علاج.",
+      "pages": [
+        19,
+        25,
+        26
+      ]
+    },
+    {
+      "id": "hypoca-25",
+      "question": "A 34-year-old woman undergoes total thyroidectomy for thyroid carcinoma. Postoperatively, inflating a blood pressure cuff on her upper arm above systolic pressure for 3 minutes induces flexion of the wrist and metacarpophalangeal joints with extension of the interphalangeal joints. This clinical sign is known as:",
+      "options": [
+        "A. Chvostek sign",
+        "B. Trousseau sign",
+        "C. Babinski sign",
+        "D. Cullens sign"
+      ],
+      "correctAnswer": 1,
+      "explanation": "هذا التعريف النصي لعلامة تروسو (Trousseau sign) المذكور بصفحة 14: من ننفخ جهاز الضغط فوك الضغط الانقباضي لمدة 3 دقائق، يصير تشنج بالرسغ والأصابع (تُثنى مفاصل الرسغ والمفاصل السنعية السلامية وتُمد المفاصل بين السلاميات).",
+      "pages": [
+        14
+      ]
+    },
+    {
+      "id": "hypoca-26",
+      "question": "A 48-year-old woman with untreated celiac disease and chronic malabsorption presents with diffuse bone pain and proximal muscle weakness. Which of the following laboratory profiles is most consistent with her condition?",
+      "options": [
+        "A. Low calcium, high phosphate, low PTH, low 25-hydroxyvitamin D",
+        "B. Low calcium, low phosphate, high PTH, low 25-hydroxyvitamin D",
+        "C. Low calcium, high phosphate, high PTH, normal 25-hydroxyvitamin D",
+        "D. Low calcium, normal phosphate, low PTH, normal 25-hydroxyvitamin D"
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريضة عدها مرض السيلياك وسوء امتصاص مزمن (malabsorption)، فما تمتص فيتامين D زين فيكون 25-hydroxyvitamin D منخفض، وهذا يقلل امتصاص الكالسيوم فينزل الكالسيوم (Low calcium). الغدد جارات الدرقية تتحفز وتفرز PTH عالي (High PTH) حتى تعوض، وهذا الـ PTH العالي يطرح الفوسفات بالبول فينزل الفوسفات بالدم (Low phosphate) ويسبب تلين العظام وآلامها.",
+      "pages": [
+        15,
+        22
+      ]
+    },
+    {
+      "id": "hypoca-27",
+      "question": "A 26-year-old man with acute lymphoblastic leukemia develops perioral numbness and carpopedal spasm 36 hours after starting chemotherapy. Labs reveal:\n• Serum calcium: 6.6 mg/dL • Phosphate: 8.4 mg/dL • Potassium: 6.0 mEq/L • Uric acid: 13.5 mg/dL.\nWhat is the most likely mechanism of his hypocalcemia?",
+      "options": [
+        "A. Citrate binding to ionized calcium",
+        "B. Precipitation of calcium-phosphate complexes in tissues",
+        "C. Direct destruction of the parathyroid glands",
+        "D. Saponification of peripancreatic fat"
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريض عنده ابيضاض دم وأخذ علاج كيمياوي، فتكسرت الخلايا السرطانية بسرعة (Tumor Lysis Syndrome) وطلعت كميات هائلة من الفوسفات والبوتاسيوم وحمض اليوريك. الفوسفات العالي (8.4 mg/dL) يرتبط بالكالسيوم ويترسب بالأنسجة والعظام (Precipitation of calcium-phosphate complexes)، فينزل الكالسيوم بالدم بشكل حاد.",
+      "pages": [
+        7,
+        27
+      ]
+    },
+    {
+      "id": "hypoca-28",
+      "question": "All of the following are recognized manifestations of chronic untreated hypocalcemia EXCEPT:",
+      "options": [
+        "A. Subcapsular cataracts",
+        "B. Calcification of the basal ganglia",
+        "C. Dry skin and brittle nails",
+        "D. Nephrogenic diabetes insipidus"
+      ],
+      "correctAnswer": 3,
+      "explanation": "بالمحاضرة صفحة 13 و 15 مذكور إنو الأعراض المزمنة لنقص الكالسيوم تشمل إعتام عدسة العين (Cataracts)، وتكلس العقد القاعدية بالدماغ (Basal ganglia calcification)، وتغيرات الجلد والأظافر والأسنان (Ectodermal changes like dry skin and brittle nails). أما السكري الكاذب الكلوي (Nephrogenic diabetes insipidus) فهذا يصير بـ ارتفاع الكالسيوم مو انخفاضه، فلهذا هو الجواب المستثنى (EXCEPT).",
+      "pages": [
+        13,
+        15
+      ]
+    },
+    {
+      "id": "hypoca-29",
+      "question": "A 19-year-old woman presents with recurrent oral thrush, muscle cramps, and hyperpigmentation of the skin. Laboratory studies reveal serum calcium of 6.8 mg/dL, elevated serum phosphate, low PTH, and low morning cortisol. Which of the following is the most likely underlying disorder?",
+      "options": [
+        "A. DiGeorge syndrome",
+        "B. Autoimmune polyglandular syndrome type 1",
+        "C. Pseudohypoparathyroidism type 1a",
+        "D. Hungry bone syndrome"
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريضة عدها ثلاثي كلاسيكي مذكور نصاً بصفحة 5 و 20: فطريات الفم المزمنة (oral thrush / candidiasis)، وقصور جارات الدرقية (نقص كالسيوم وارتفاع فوسفات وانخفاض PTH)، وقصور الغدة الكظرية (تصبغ الجلد وانخفاض الكورتيزول). هذا الثلاثي يمثل متلازمة تعدد الغدد الصم المناعية الذاتية النوع الأول (Autoimmune polyglandular syndrome type 1).",
+      "pages": [
+        5,
+        20
+      ]
+    },
+    {
+      "id": "hypoca-30",
+      "question": "A 16-year-old boy is evaluated for short stature, round face, obesity, and shortening of the fourth and fifth metacarpal bones. Laboratory tests show serum calcium of 7.1 mg/dL, serum phosphate of 5.8 mg/dL, and markedly elevated PTH. What is the underlying mechanism of his hypocalcemia?",
+      "options": [
+        "A. Autoimmune destruction of the parathyroid glands",
+        "B. End-organ resistance to parathyroid hormone",
+        "C. Impaired hepatic 25-hydroxylation of vitamin D",
+        "D. Excessive renal calcium wasting"
+      ],
+      "correctAnswer": 1,
+      "explanation": "الأعراض الشكلية (قصر القامة، وجه دائري، سمنة، وقصر عظمي المشط الرابع والخامس) ويا التحاليل (نقص كالسيوم، ارتفاع فوسفات، وارتفاع شديد بهرمون PTH) هي صورة مرض (Pseudohypoparathyroidism)، وآليته حسب صفحة 7 هي عدم استجابة الأعضاء المستهدفة (الكلى والعظم) لهرمون PTH (End-organ resistance to PTH).",
+      "pages": [
+        7,
+        15
+      ]
+    },
+    {
+      "id": "hypoca-31",
+      "question": "A 67-year-old woman with severe osteoporosis and unrecognized vitamin D deficiency receives an intravenous infusion of zoledronic acid. Four days later, she develops perioral paresthesia and carpopedal spasm with a serum calcium of 6.7 mg/dL. Which mechanism best explains her hypocalcemia?",
+      "options": [
+        "A. Inhibition of osteoclast-mediated bone resorption",
+        "B. Chelation of ionized calcium in the circulation",
+        "C. Increased renal tubular excretion of calcium",
+        "D. Suppression of parathyroid hormone synthesis"
+      ],
+      "correctAnswer": 0,
+      "explanation": "دواء (Zoledronic acid) هو من عائلة البايسفوسفونيت (Bisphosphonates)، ومذكور بصفحة 10 نصاً إنو يشتغل عن طريق تثبيط الخلايا الهادمة للعظم ويمنع ارتشاف العظم (reduce osteoclastic bone resorption)، ومن ينعطى لمريض عنده نقص فيتامين D غير مشخص، يوكف خروج الكالسيوم من العظم للدم فيصير نقص كالسيوم حاد.",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "id": "hypoca-32",
+      "question": "A 72-year-old man with heart failure taking digoxin develops acute symptomatic hypocalcemia (serum calcium 6.4 mg/dL) with carpopedal spasm. During intravenous calcium gluconate replacement, why must the infusion be administered slowly with continuous cardiac monitoring?",
+      "options": [
+        "A. Rapid infusion precipitates acute hyperkalemia",
+        "B. Rapid calcium elevation potentiates digoxin toxicity and fatal arrhythmias",
+        "C. Rapid infusion induces severe metabolic alkalosis",
+        "D. Rapid calcium elevation causes acute renal tubular necrosis"
+      ],
+      "correctAnswer": 1,
+      "explanation": "بالمحاضرة صفحة 27 مذكور نصاً إنو المرضى اللي ياخذون دواء الديجوكسين (Digoxin) لازم نراقب تخطيط قلبهم بدقة (telemetry) وننطيهم الكالسيوم ببطء، لأن الارتفاع السريع للكالسيوم بالوريد يحفز التسمم الحاد بالديجوكسين (acute digitalis toxicity) ويسبب اضطرابات خطيرة بنظم القلب ممكن توصل لتوقف القلب.",
+      "pages": [
+        27
+      ]
+    },
+    {
+      "id": "hypoca-33",
+      "question": "A newborn infant presents with generalized seizures at 48 hours of life. Physical examination reveals hypertelorism, low-set ears, a cleft palate, and a harsh systolic murmur. Chest radiograph shows an absent thymic shadow, and serum calcium is 6.2 mg/dL with low PTH. What is the most likely diagnosis?",
+      "options": [
+        "A. DiGeorge syndrome",
+        "B. Williams syndrome",
+        "C. McCune-Albright syndrome",
+        "D. Familial hypocalciuric hypercalcemia"
+      ],
+      "correctAnswer": 0,
+      "explanation": "بالمحاضرة صفحة 6 مذكور إنو متلازمة دي جورج (DiGeorge syndrome) هي من المتلازمات الخلقية اللي تسبب عدم تطور الغدد جارات الدرقية (Abnormal parathyroid gland development) وبالتالي نقص الكالسيوم وانخفاض هرمون PTH عند حديثي الولادة، ويا تشوهات خلقية بالوجه والقلب وغياب الغدة الزعترية (Thymus).",
+      "pages": [
+        6,
+        15
+      ]
+    }
+  ],
+  "hypercalcemia": [
+    {
+      "id": "hyperca-01",
+      "question": "A 62-year-old man presents with fatigue, constipation, polyuria, and confusion. Labs show:\n• Serum calcium: 13.8 mg/dL • PTH: suppressed • Creatinine: mildly elevated\nWhich is the most appropriate initial management?",
+      "options": [
+        "A. IV furosemide",
+        "B. IV normal saline",
+        "C. Calcitonin",
+        "D. Zoledronic acid."
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريض عنده أعراض واضحة (تعب، إمساك، تبول هواي، وتشوش ذهني) وكالسيومه 13.8، وأغلب هذوله المرضى يكون عدهم جفاف شديد ونقص بالسوائل، فأول وأهم خطوة نبدي بيها هي نعوض السوائل عن طريق الوريد (IV isotonic/normal saline) حتى نصلح الجفاف ونخلي الكلية تطرح الكالسيوم، ونتجنب مدررات اللوب (furosemide) بالبداية لأن تزيد الجفاف.",
+      "pages": [
+        25
+      ]
+    },
+    {
+      "id": "hyperca-02",
+      "question": "A 45-year-old woman with metastatic breast cancer has calcium of 15.2 mg/dL and altered mental status. After IV fluids are started, which agent provides the fastest reduction in serum calcium?",
+      "options": [
+        "A. Bisphosphonate",
+        "B. Denosumab",
+        "C. Calcitonin",
+        "D. Glucocorticoids."
+      ],
+      "correctAnswer": 2,
+      "explanation": "الكالسيتونين (Calcitonin) هو أسرع علاج ينزل الكالسيوم بالدم، يبدي مفعوله خلال 4 إلى 6 ساعات فقط، بينما البسفوسفونيت (Bisphosphonate) يطول من يومين إلى 4 أيام يلا يشتغل.",
+      "pages": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": "hyperca-03",
+      "question": "A 68-year-old woman presents with fatigue, constipation, excessive thirst, and frequent urination. On examination, she is mildly confused. Laboratory studies show a serum calcium level of 14.1 mg/dL. Which of the following symptoms is most directly related to the effect of hypercalcemia on the kidneys?",
+      "options": [
+        "A. Confusion",
+        "B. Constipation",
+        "C. Muscle weakness.",
+        "D. polyuria."
+      ],
+      "correctAnswer": 3,
+      "explanation": "ارتفاع الكالسيوم يضرب قدرة الأنابيب الكلوية على تركيز البول (يسوي مقاومة للـ ADH أو ما يسمى nephrogenic diabetes insipidus)، فالكلى بعد متكدر تحبس المي ويصير عند المريض تبول كلش هواي (polyuria) وعطش شديد.",
+      "pages": [
+        18,
+        20
+      ]
+    },
+    {
+      "id": "hyperca-04",
+      "question": "A 55-year-old man presents with recurrent kidney stones and bone pain. Laboratory results show :\n• Serum calcium: 11.9 mg/dL • Elevated parathyroid hormone (PTH). What is the most likely underlying cause of this patient's hypercalcemia?",
+      "options": [
+        "A. Malignancy-associated hypercalcemia",
+        "B. Vitamin D intoxication",
+        "C. Primary hyperparathyroidism",
+        "D. Sarcoidosis."
+      ],
+      "correctAnswer": 2,
+      "explanation": "بما إنو الكالسيوم مرتفع وهرمون الغدة الجار درقية (PTH) هم مرتفع بشكل صريح، فالتشخيص الأكيد هو فرط نشاط الغدة الجار درقية الأولي (Primary hyperparathyroidism)، لأن بقية الأسباب مثل السرطان أو الساركويد أو تسمم فيتامين D يكون بيها الـ PTH نازل (suppressed).",
+      "pages": [
+        6,
+        11
+      ]
+    },
+    {
+      "id": "hyperca-05",
+      "question": "A 60-year-old man with known lung cancer presents with nausea, vomiting, and confusion. His serum calcium is 15.5 mg/dL, and PTH levels are suppressed. What is the most likely mechanism responsible for his hypercalcemia?",
+      "options": [
+        "A. Increased renal calcium reabsorption",
+        "B. Excess production of parathyroid hormone",
+        "C. Secretion of parathyroid hormone-related peptide (PTHrP)",
+        "D. Increased calcitonin release."
+      ],
+      "correctAnswer": 2,
+      "explanation": "السرطانات الصلبة مثل سرطان الرئة ترفع الكالسيوم بالدم بالدرجة الأولى عن طريق إفراز بروتين يشبه هرمون الجار درقية اسمه PTHrP، وهذا البروتين يرفع الكالسيوم وبنفس الوقت يثبط الهرمون الطبيعي (PTH suppressed).",
+      "pages": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": "hyperca-06",
+      "question": "A 42-year-old woman with sarcoidosis presents with weakness and constipation. Laboratory results reveal:\n• Serum calcium: 12.8 mg/dL • Suppressed PTH. Which mechanism best explains her hypercalcemia?",
+      "options": [
+        "A. Increased osteoclast activity due to metastases",
+        "B. Increased intestinal calcium absorption due to elevated vitamin D",
+        "C. Reduced renal calcium excretion",
+        "D. Increased PTH secretion from adenoma."
+      ],
+      "correctAnswer": 1,
+      "explanation": "الأمراض الحبيبية مثل الساركويد (Sarcoidosis) تصنع فيتامين D الفعال (1,25-dihydroxyvitamin D / calcitriol) خارج الكلية، وهذا الفيتامين يزيد امتصاص الكالسيوم من الأمعاء فيرتفع بالدم.",
+      "pages": [
+        7,
+        9,
+        23
+      ]
+    },
+    {
+      "id": "hyperca-07",
+      "question": "Severe hypercalcemia (also known as hypercalcemic crisis) defined as;",
+      "options": [
+        "a. total calcium > 12-14 mg/dL (3-3.5 mmol/L).",
+        "b. total calcium > 14 mg/dL (3.5 mmol/L).",
+        "c. total calcium >10.6-12 mg/dL (2.6-3 mmol/L)",
+        "d. total calcium > 8-10.6mg/dL (2.4-3.5 mmol/L)."
+      ],
+      "correctAnswer": 1,
+      "explanation": "حسب تقسيم المحاضرة: البسيط (Mild) أقل من 12، المتوسط (Moderate) من 12 إلى 14، والشديد (Severe hypercalcemia) هو لمن يكون الكالسيوم الكلي أكثر من 14 mg/dL.",
+      "pages": [
+        17,
+        24
+      ]
+    },
+    {
+      "id": "hyperca-08",
+      "question": "Primary hyperparathyroidism is more common in older adults:",
+      "options": [
+        "A In neonate.",
+        "B In young adult.",
+        "C In older adults.",
+        "D In children."
+      ],
+      "correctAnswer": 2,
+      "explanation": "المحاضرة تذكر إنو الفئات الشابة (قبل عمر 30) تفكرنا بالنوع الوراثي (FHH)، بينما فرط نشاط الجار درقية الأولي (Primary hyperparathyroidism) يكون شائع أكثر بكبار السن (older adults) (ملاحظة: منطوق السؤال نفسه هم كاتب الجواب بنهايته).",
+      "pages": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "hyperca-09",
+      "question": "Familial hypocalciuric hypercalcemia clinical presentation includes:",
+      "options": [
+        "A Severe hypercalcemia, severe hypermagnesemia, and normal or elevated parathyroid hormone levels.",
+        "B Moderate hypercalcemia, mild hypermagnesemia, and low parathyroid hormone levels.",
+        "C Mild-to-moderate hypercalcemia, hypomagnesemia, and normal or elevated parathyroid hormone levels.",
+        "D Mild-to-moderate hypercalcemia, mild hypermagnesemia, and normal or elevated parathyroid hormone levels."
+      ],
+      "correctAnswer": 3,
+      "explanation": "بهذا المرض الوراثي الحميد (FHH)، مستقبل الكالسيوم بالكلية والغدة يكون خللان، فالكلى تحبس الكالسيوم والمغنيسيوم سوى، فيصير عند المريض ارتفاع بسيط إلى متوسط بالكالسيوم (mild-to-moderate)، وارتفاع بسيط بالمغنيسيوم (mild hypermagnesemia)، وهرمون PTH يكون طبيعي أو شوية مرتفع.",
+      "pages": [
+        5,
+        6,
+        14
+      ]
+    },
+    {
+      "id": "hyperca-10",
+      "question": "Familial hypocalciuric hypercalcemia characterized by:",
+      "options": [
+        "A Moderate to severe hypercalcemia, mild hypermagnesemia, and normal or elevated parathyroid hormone levels.",
+        "B Mild to moderate hypercalcemia, severe hypermagnesemia, and normal or elevated parathyroid hormone levels.",
+        "C Mild to moderate hypercalcemia, mild hypermagnesemia, and normal or elevated parathyroid hormone levels.",
+        "D Mild to moderate hypercalcemia, mild hypermagnesemia, and decreased parathyroid hormone levels."
+      ],
+      "correctAnswer": 2,
+      "explanation": "نفس فكرة السؤال القبله بالضبط، يميز هذا المرض ثلاث شغلات: كالسيوم مرتفع بشكل بسيط إلى متوسط، مغنيسيوم مرتفع بشكل بسيط، وهرمون PTH طبيعي أو مرتفع شوية.",
+      "pages": [
+        5,
+        6,
+        14
+      ]
+    },
+    {
+      "id": "hyperca-11",
+      "question": "Hypercalcemia of malignancy can be due to;",
+      "options": [
+        "a. osetoblastic activation.",
+        "b. high-dose vitamin A",
+        "c. high-dose vitamin D.",
+        "d. tumoral parathyroid hormone-related peptide (PTHrP) production."
+      ],
+      "correctAnswer": 3,
+      "explanation": "بجدول الأسباب (Table 1)، ارتفاع الكالسيوم بسبب السرطان يصير عن طريق إفراز الورم لـ PTHrP، أو زيادة الكالسيتريول، أو تآكل العظم (osteolytic وليس osteoblastic).",
+      "pages": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": "hyperca-12",
+      "question": "Milk-alkali syndrome (also called calcium-alkali syndrome) is characterized by:",
+      "options": [
+        "a. hypercalcemia, varying degrees of renal insufficiency, and metabolic acidosis.",
+        "b. hypercalcemia, varying degrees of renal insufficiency, and metabolic alkalosis.",
+        "c. hypercalcemia, normal renal function, and metabolic acidosis.",
+        "d. hypocalcemia, varying degrees of renal insufficiency, and metabolic alkalosis."
+      ],
+      "correctAnswer": 1,
+      "explanation": "متلازمة الحليب والقلويات تصير من واحد ياخذ كميات جبيرة من الكالسيوم ومضادات الحموضة القلوية ويا ضعف بالكلية، فتتميز بثلاثية: ارتفاع الكالسيوم (hypercalcemia)، قصور كلوي بدرجات متفاوتة (renal insufficiency)، وقلوية بالدم (metabolic alkalosis).",
+      "pages": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": "hyperca-13",
+      "question": "Milk-alkali syndrome (also called calcium-alkali syndrome) is characterized by:",
+      "options": [
+        "A Hypercalcemia, varying degrees of renal insufficiency, and metabolic acidosis.",
+        "B Hypocalcemia, varying degrees of renal insufficiency, and metabolic alkalosis.",
+        "C Hypercalcemia, varying degrees of renal insufficiency, and metabolic alkalosis.",
+        "D Hyperkalemia, varying degrees of renal insufficiency, and metabolic acidosis."
+      ],
+      "correctAnswer": 2,
+      "explanation": "نفس السؤال رقم 12 مكرر بغير صيغة: ارتفاع الكالسيوم + قصور كلوي + قلوية استقلابية (metabolic alkalosis).",
+      "pages": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": "hyperca-14",
+      "question": "Milk-alkali syndrome (also called calcium-alkali syndrome) is characterized by:",
+      "options": [
+        "A Hypokalemia, bone pain and muscle weakness.",
+        "B Renal tubular acidosis and recurrent renal stone.",
+        "C Hypercalcemia, varying degrees of renal insufficiency, and metabolic alkalosis.",
+        "D Hypophosphatemia, mental retardation and seizure."
+      ],
+      "correctAnswer": 2,
+      "explanation": "هم نفس الثلاثية الشهيرة لمتلازمة Milk-alkali: ارتفاع الكالسيوم، ضعف وظائف الكلى، وقلوية استقلابية بالدم.",
+      "pages": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": "hyperca-15",
+      "question": "Vitamin D toxicity generally requires a serum total 25-hydroxyvitamin D concentration >80 ng/mL:",
+      "options": [
+        "A >40-50 ng/mL.",
+        "B >80 ng/mL",
+        "C >50-60 ng/mL.",
+        "D >60-70 ng/mL"
+      ],
+      "correctAnswer": 1,
+      "explanation": "التسمم بفيتامين D يحتاج تراكيز كلش عالية من 25-hydroxyvitamin D بالدم (بالمحاضرة مذكور الخبراء يعرفوه أكثر من 150 ng/mL، ومن ضمن الخيارات الموجودة هنا أعلى رقم منطقي ومذكور بصيغة السؤال هو >80 ng/mL).",
+      "pages": [
+        7,
+        12
+      ]
+    },
+    {
+      "id": "hyperca-16",
+      "question": "In patients with hypercalcemia, if PTH is inappropriately normal( should be suppressed in hypercalcemia) or high; next step to reach the causes of hypercalcemia is to perform :",
+      "options": [
+        "a. Parathyroid hormonr relatd peptide",
+        "b. Calcitriol.",
+        "c. Serum protein electrophoreisis.",
+        "d. 24 hour urine collection for calcium and creatinine and meaure concurrent serum creatinine and serum calcium and GFR( glomelular filtaration rate)."
+      ],
+      "correctAnswer": 3,
+      "explanation": "لمن الكالسيوم عالي والـ PTH هم عالي أو طبيعي بشكل غير مناسب، هنا نحتار بين سببين: إما Primary hyperparathyroidism أو FHH. حتى نفرق بيناتهم نجمع إدرار 24 ساعة ونقيس الكالسيوم والكرياتينين بالإدرار وبالدم حتى نحسب نسبة طرح الكالسيوم.",
+      "pages": [
+        6,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "hyperca-17",
+      "question": "In patients with hypercalcemia if PTH is inappropriately normal or high the next step in the evaluation is:",
+      "options": [
+        "A Measuring parathyroid hormone-related peptide level.",
+        "B Measuring calcitriol.",
+        "C Performs 24 hours urine collection for calcium and creatinine.",
+        "D Performs thyroid function test."
+      ],
+      "correctAnswer": 2,
+      "explanation": "نفس فكرة السؤال القبله: الخطوة الجاية ورا ما نشوف الـ PTH عالي أو طبيعي ويا ارتفاع الكالسيوم هي جمع بول 24 ساعة للكالسيوم والكرياتينين حتى نميز بين Primary hyperparathyroidism و FHH.",
+      "pages": [
+        6,
+        11,
+        13
+      ]
+    },
+    {
+      "id": "hyperca-18",
+      "question": "A 21 year old man is evaluated in the emergency department for A polyurea, polydipsia, and hypertension. He report two months history of abdominal pain, and constipation with musculoskeletal pain. On physical examination vital sign normal apart from his blood pressure was 155/95 mmHg. Face skin rach and upper shouder (acne vulgaris). Laboratroy studies revealed; normal plasma glucose, total serum clacium is 12.5 mg/dL. Serum parathyroid hormone levels are low, vitamine D levels are normal, parathyoid hormone related peptide levels are normal, serum magnesium level is normal. Which of the following is the most likely diagnosis:",
+      "options": [
+        "a. Impaired renal function.",
+        "b. Primary hyperprathyridsim.",
+        "c. Vitamine A intoxication.",
+        "d. familial hypocalciuric hypercalcemia."
+      ],
+      "correctAnswer": 2,
+      "explanation": "شاب عمره 21 سنة وعنده حب شباب (acne vulgaris) معناها غالباً ياخذ علاج لحب الشباب يحتوي على مشتقات فيتامين A (مثل Isotretinoin)، والتحاليل كلها طبيعية (PTH ناصي، فيتامين D طبيعي، PTHrP طبيعي)، فحسب المخطط بالمحاضرة نفكر بالتسمم بفيتامين A (Vitamin A intoxication).",
+      "pages": [
+        5,
+        8,
+        11
+      ]
+    },
+    {
+      "id": "hyperca-19",
+      "question": "A 56 year old male is evaluated at out patients clinic for 2 months history of fever, night sweating and remarkable wight loss with loss of appetite. Vital signs was normal, On physical examination was unremarkable apart from two cervical lymph nodes there size was 1.5 Cm and 2.3 Cm which was painless. Labrotary studies; serum potassium 3.9 mEq/L, serum corrected total calcium 10.9 mg/dL, complet blood picture is normal, parathyroid hormone is suppressed, parathyroid hormone related peptide is normal, and calcitriol ( 1,25 dihydroxyvitamin D ) is elevated. Whats the most likely diagnosis:",
+      "options": [
+        "a. Vitamine D intoxication.",
+        "b. Seqamous cell carcinoma of the lung.",
+        "c. Lymphoma.",
+        "d. Multiple myeloma."
+      ],
+      "correctAnswer": 2,
+      "explanation": "المريض عنده أعراض B (سخونة، تعرق ليلي، نقصان وزن) ويا عقد لمفاوية غير مؤلمة بالرقبة، وتحاليله بيها الـ PTH مثبط والـ PTHrP طبيعي بس الكالسيتريول (1,25-dihydroxyvitamin D) مرتفع؛ وبالمخطط (Algorithm 1) ارتفاع الكالسيتريول ويا عقد لمفاوية يوجهنا مباشرة لـ Lymphoma.",
+      "pages": [
+        7,
+        11
+      ]
+    },
+    {
+      "id": "hyperca-20",
+      "question": "A 24 hour - urine collection is performed to calculated the calcium to creatinine clearance ratio and the result is (0.04). what is the most underlying cause of this value?",
+      "options": [
+        "a. Familial hypocalciuric hypercalcemia.",
+        "b. Primary hyperparathyroidism.",
+        "c. Vitamin D toxicity.",
+        "d. Milk alkali Syndrom."
+      ],
+      "correctAnswer": 1,
+      "explanation": "بالمخطط الثاني (Algorithm 2)، إذا كانت نسبة تصفية الكالسيوم إلى الكرياتينين (Ca/Cr clearance ratio) أكبر من 0.02 (وهنا طالعة 0.04)، فهذا يرجح بقوة إنو السبب هو Primary hyperparathyroidism (بينما لو أقل من 0.01 جان كلنا FHH).",
+      "pages": [
+        13
+      ]
+    },
+    {
+      "id": "hyperca-21",
+      "question": "If PTH levels are suppressed in a patient with hypercalcemia, the most likely cause in adults is;",
+      "options": [
+        "a. primary hyperparathyrodisim.",
+        "b. malignancy.",
+        "c. Tertiary hyperparathyrodisim.",
+        "d. Pseudohypercalcemia"
+      ],
+      "correctAnswer": 1,
+      "explanation": "بالكبار، أكثر سببين لارتفاع الكالسيوم هم فرط الجار درقية الأولي والسرطان. وبما إنو الـ PTH نازل ومثبط (suppressed)، نستبعد مشاكل الغدة الجار درقية ويكون السبب الأكثر شيوعاً هو السرطان (Malignancy).",
+      "pages": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "hyperca-22",
+      "question": "70-year-old male diagnosed with squamous carcinoma of the lung three months ago, admitted to the emergency department due to hypertension and short QT interval, to identify the underlying cause send for:",
+      "options": [
+        "a. cardiac enzyme.",
+        "b. serum calcium.",
+        "c. serum potassium.",
+        "d. echo study."
+      ],
+      "correctAnswer": 1,
+      "explanation": "مريض سرطان رئة (Squamous cell carcinoma) وجاي للطوارئ بضغط عالي وتخطيط قلبه بيه قصر بمسافة QT (short QT interval)، وهذي العلامات بالتخطيط ويا تاريخ السرطان هي علامات كلاسيكية لارتفاع الكالسيوم بالدم، فلازم ندزه تحليل serum calcium.",
+      "pages": [
+        19,
+        21
+      ]
+    },
+    {
+      "id": "hyperca-23",
+      "question": "Parathyroid hormone (PTG) action;",
+      "options": [
+        "a. Increases serum calcium and decreases serum phosphate.",
+        "b. Increases serum calcium and serum phosphate.",
+        "c. Inhibits bone resorption.",
+        "d. Decrease serum calcium and ecrease serum phosphate."
+      ],
+      "correctAnswer": 0,
+      "explanation": "هرمون PTH يرفع الكالسيوم بالدم وبنفس الوقت يمنع إعادة امتصاص الفوسفات بالأنابيب القريبة بالكلية فيطرحه بالإدرار ويقلل مستواه بالدم (hypophosphatemia).",
+      "pages": [
+        8
+      ]
+    },
+    {
+      "id": "hyperca-24",
+      "question": "Most patients diagnosed with hypercalcemia in developed countries have;",
+      "options": [
+        "a. anorexia, nausea, and vomiting.",
+        "b. polyuria and polydipsia due to nephrogenic diabetes insipidus.",
+        "c. abdominal pain due to constipation, pancreatitis, or peptic ulcer.",
+        "d. mild, asymptomatic disease detected incidentally on biochemical testing."
+      ],
+      "correctAnswer": 3,
+      "explanation": "بالدول المتطورة وبسبب الفحوصات المختبرية الروتينية، أغلب المرضى ينكشفون بالصدفة وهم بعدهم بحالة بسيطة (mild) وما عدهم أي أعراض (asymptomatic).",
+      "pages": [
+        5,
+        16
+      ]
+    },
+    {
+      "id": "hyperca-25",
+      "question": "The most common cause of hypercalcemia in adults:",
+      "options": [
+        "A Primary hyperparathyroidism.",
+        "B Malignant.",
+        "C Chronic kidney disease.",
+        "D Granulomatous disorders."
+      ],
+      "correctAnswer": 0,
+      "explanation": "بشكل عام بين البالغين (خصوصاً مراجعي العيادات الخارجية)، السبب الأكثر شيوعاً لارتفاع الكالسيوم هو Primary hyperparathyroidism (ويجي بعده السرطان، والاثنين سوية يشكلون أكثر من 90% من الحالات).",
+      "pages": [
+        3
+      ]
+    },
+    {
+      "id": "hyperca-26",
+      "question": "The most common cause of hypercalcemia in adults:",
+      "options": [
+        "A Malignancy.",
+        "B Primary hyperparathyroidism.",
+        "C Thyrotoxicosis.",
+        "D Drugs."
+      ],
+      "correctAnswer": 1,
+      "explanation": "نفس السؤال القبله مع تغيير ترتيب الخيارات: فرط نشاط الغدة الجار درقية الأولي (Primary hyperparathyroidism) هو السبب الأول لارتفاع الكالسيوم بالبالغين بشكل عام.",
+      "pages": [
+        3
+      ]
+    },
+    {
+      "id": "hyperca-27",
+      "question": "all the following endocrine disorder cause hypercalcemia EXCEPT;",
+      "options": [
+        "a. hypothyroidism",
+        "b. acromegaly.",
+        "c. pheochromocytoma.",
+        "d. adrenal insufficiency"
+      ],
+      "correctAnswer": 0,
+      "explanation": "بجدول الأسباب المتفرقة (Table 1 - Miscellaneous)، مذكور فرط نشاط الدرقية (Hyperthyroidism) وضخامة الأطراف (Acromegaly) وورم القواتم (Pheochromocytoma) وقصور الكظرية (Adrenal insufficiency)، أما خمول الغدة الدرقية (Hypothyroidism) فما يسبب ارتفاع كالسيوم.",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "id": "hyperca-28",
+      "question": "The highly suggestive test to diagnosis familial hypocalciuric hypercalcemia;",
+      "options": [
+        "a. Albumin creatinine ratio.",
+        "b. magnesium to creatinine clearance.",
+        "c. Potassium to creatinine ratio.",
+        "d. Calcium to creatinine clearance."
+      ],
+      "correctAnswer": 3,
+      "explanation": "أهم تحليل يأكد تشخيص FHH هو حساب نسبة تصفية الكالسيوم إلى الكرياتينين بالإدرار (Calcium to creatinine clearance ratio)، واللي تطلع قليلة كلش (أقل من 0.01).",
+      "pages": [
+        6,
+        8,
+        13
+      ]
+    },
+    {
+      "id": "hyperca-29",
+      "question": "tertiary hyperparathyroidism can occur due to;",
+      "options": [
+        "a. parathyroid hormone-related peptide (PTHrP) production.",
+        "b. calcitriol overproduction.",
+        "c. osteoclastic activation.",
+        "d. long-standing secondary hyperparathyroidism resulting in uncontrolled parathyroid hormone release (despite hypercalcemia) in patients with chronic kidney disease."
+      ],
+      "correctAnswer": 3,
+      "explanation": "بجدول الأسباب (Table 1)، فرط الجار درقية الثالثي (Tertiary hyperparathyroidism) يصير بمرضى الفشل الكلوي المزمن (kidney failure) نتيجة استمرار التحفيز المزمن للغدة فتنفلت وتظل تفرز PTH بشكل غير مسيطر عليه حتى لو ارتفع الكالسيوم.",
+      "pages": [
+        9
+      ]
+    },
+    {
+      "id": "hyperca-30",
+      "question": "which of the following drugs likely to cause hypercalcemia;",
+      "options": [
+        "a. beta blockers.",
+        "b. loop diuretics.",
+        "c. lithium.",
+        "d. digoxin."
+      ],
+      "correctAnswer": 2,
+      "explanation": "الأدوية اللي ترفع الكالسيوم والمذكورة بالمحاضرة هي مدررات الثيازايد (thiazides) والليثيوم (lithium) و teriparatide، بينما مدررات اللوب (loop diuretics) بالعكس تطرح الكالسيوم.",
+      "pages": [
+        5,
+        9,
+        24
+      ]
+    },
+    {
+      "id": "hyperca-31",
+      "question": "ECG signs suggesting hypercalcemia include:",
+      "options": [
+        "A Shortened PR interval, widened QRS, shortened QT.",
+        "B Prolonged PR interval, widened QRS, shortened QT.",
+        "C Prolonged PR interval, narrowed QRS, shortened QT.",
+        "D Prolonged PR interval, widened QRS, prolonged QT."
+      ],
+      "correctAnswer": 1,
+      "explanation": "أهم علامة بتخطيط القلب لارتفاع الكالسيوم هي قِصر فترة QT (shortened QT interval) بسبب قصر جهد الفعل القلبي، وياها ممكن يصير تطاول بالـ PR وتوسع بالـ QRS.",
+      "pages": [
+        19,
+        21
+      ]
+    },
+    {
+      "id": "hyperca-32",
+      "question": "A 58-year-old man with chronic liver disease has a measured total serum calcium of 9.8 mg/dL and a serum albumin of 2.0 g/dL. What is his albumin-corrected serum calcium concentration?",
+      "options": [
+        "A. 10.6 mg/dL",
+        "B. 11.4 mg/dL",
+        "C. 11.8 mg/dL",
+        "D. 9.0 mg/dL"
+      ],
+      "correctAnswer": 1,
+      "explanation": "حسب المعادلة بالمحاضرة، كل نقصان 1 g/dL بالألبومين (عن الطبيعي اللي هو 4.0) ينزل الكالسيوم المقاس بمقدار 0.8 mg/dL. هنا الألبومين 2.0 يعني ناقص 2.0 عن الطبيعي، فنضرب 2 × 0.8 = 1.6 ونجمعها ويا الكالسيوم المقاس (9.8 + 1.6 = 11.4 mg/dL).",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "id": "hyperca-33",
+      "question": "What is the most common cause of hypercalcemia among hospitalized patients?",
+      "options": [
+        "A. Primary hyperparathyroidism",
+        "B. Malignancy",
+        "C. Sarcoidosis",
+        "D. Vitamin D intoxication"
+      ],
+      "correctAnswer": 1,
+      "explanation": "المحاضرة تفرق بوضوح: بالمرضى الخارجيين الأصحاء (outpatients) السبب الأول هو Primary hyperparathyroidism، أما بالمرضى الراقدين بالمستشفى (hospitalized patients) فالسبب الأكثر شيوعاً هو السرطان (Malignancy).",
+      "pages": [
+        3
+      ]
+    },
+    {
+      "id": "hyperca-34",
+      "question": "A 67-year-old man with multiple myeloma presents with bone pain, anemia, renal impairment, and a corrected serum calcium of 13.4 mg/dL with suppressed PTH. What is the primary mechanism of his hypercalcemia?",
+      "options": [
+        "A. Ectopic secretion of parathyroid hormone (PTH)",
+        "B. Increased intestinal calcium absorption via calcitriol",
+        "C. Local osteolytic bone resorption mediated by osteoclast-activating cytokines",
+        "D. Increased renal tubular calcium reabsorption"
+      ],
+      "correctAnswer": 2,
+      "explanation": "بجدول الأسباب (Table 1)، سرطانات العظم مثل المايلوما المتعددة (Multiple myeloma) ترفع الكالسيوم عن طريق تدمير العظم الموضعي وتحفيز الخلايا الآكلة للعظم بواسطة السايتوكينات (Osteolytic bone metastases and local cytokines).",
+      "pages": [
+        9
+      ]
+    },
+    {
+      "id": "hyperca-35",
+      "question": "Which mechanism best explains hypercalcemia induced by thiazide diuretics?",
+      "options": [
+        "A. Stimulation of parathyroid hormone secretion",
+        "B. Enhanced calcium reabsorption in the distal convoluted tubule",
+        "C. Increased gastrointestinal calcium absorption",
+        "D. Direct stimulation of osteoclastic bone resorption"
+      ],
+      "correctAnswer": 1,
+      "explanation": "مدررات الثيازايد (Thiazide diuretics) تشتغل مباشرة على الأنابيب البعيدة بالكلية (distal tubule) وتزيد إعادة امتصاص الكالسيوم للدم فتقلل طرحه بالبول وترفعه بالدم.",
+      "pages": [
+        8
+      ]
+    },
+    {
+      "id": "hyperca-36",
+      "question": "When evaluating a hypercalcemic patient with elevated or inappropriately normal PTH, which 24-hour urine calcium-to-creatinine clearance ratio (UCCR) strongly favors familial hypocalciuric hypercalcemia (FHH) over primary hyperparathyroidism?",
+      "options": [
+        "A. > 0.05",
+        "B. > 0.02",
+        "C. < 0.01",
+        "D. 0.02–0.04"
+      ],
+      "correctAnswer": 2,
+      "explanation": "بما إنو الكلية بمرض FHH تحبس الكالسيوم وما تطلعه بالإدرار (hypocalciuric)، فنسبة تصفية الكالسيوم للكرياتينين تكون كلش قليلة، يعني أقل من 0.01 (< 0.01) كما موضح بـ Algorithm 2.",
+      "pages": [
+        8,
+        13
+      ]
+    },
+    {
+      "id": "hyperca-37",
+      "question": "Regarding the use of loop diuretics (such as furosemide) in the management of acute hypercalcemia, which statement is most accurate?",
+      "options": [
+        "A. They should be administered before IV normal saline to prevent fluid overload.",
+        "B. They are recommended routinely alongside normal saline in all patients.",
+        "C. They are reserved for patients who develop volume overload or heart failure after adequate saline repletion.",
+        "D. They are contraindicated because they increase proximal tubular calcium reabsorption."
+      ],
+      "correctAnswer": 2,
+      "explanation": "ما ننطي مدررات اللوب (furosemide) بشكل روتيني لأن تسوي جفاف واضطراب بالأملاح؛ نخليها فقط للمرضى اللي عدهم عجز قلب أو فشل كلوي ويصير عدهم تجمع سوائل (fluid overload) بعد ما نعوض السوائل بالنورمال سلاين.",
+      "pages": [
+        25
+      ]
+    },
+    {
+      "id": "hyperca-38",
+      "question": "Although calcitonin lowers serum calcium rapidly within 4–6 hours, what is the main limitation to its prolonged use in hypercalcemia?",
+      "options": [
+        "A. Severe nephrotoxicity",
+        "B. Development of tachyphylaxis within 48 hours",
+        "C. Delayed onset of action requiring 4–5 days",
+        "D. Rebound hyperparathyroidism"
+      ],
+      "correctAnswer": 1,
+      "explanation": "مشكلة الكالسيتونين إنو الجسم يتعود عليه بسرعة ويقل استجابته إله خلال أول 48 ساعة (تسمى tachyphylaxis بسبب نزول عدد المستقبلات)، فلهذا فائدته تقتصر على أول يومين فقط.",
+      "pages": [
+        26
+      ]
+    },
+    {
+      "id": "hyperca-39",
+      "question": "A 64-year-old woman with metastatic breast cancer develops severe hypercalcemia (14.6 mg/dL) complicated by severe renal insufficiency (eGFR 18 mL/min). Which osteoclast-inhibiting agent is preferred because it is not cleared by the kidneys?",
+      "options": [
+        "A. Zoledronic acid",
+        "B. Pamidronate",
+        "C. Denosumab",
+        "D. Hydrochlorothiazide"
+      ],
+      "correctAnswer": 2,
+      "explanation": "بعجز الكلى الشديد نبتعد عن البسفوسفونيت (مثل Zoledronic acid و Pamidronate) لأن يأذون الكلية وينطرحون عن طريقها، ونختار Denosumab لأن ما ينطرح عن طريق الكلية وآمن لمرضى الفشل الكلوي.",
+      "pages": [
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "id": "hyperca-40",
+      "question": "Glucocorticoids (such as prednisone) are particularly effective in treating hypercalcemia caused by which of the following conditions?",
+      "options": [
+        "A. Primary hyperparathyroidism",
+        "B. Sarcoidosis and calcitriol-producing lymphomas",
+        "C. Humoral hypercalcemia of malignancy due to PTHrP",
+        "D. Familial hypocalciuric hypercalcemia"
+      ],
+      "correctAnswer": 1,
+      "explanation": "الستيرويدات (Glucocorticoids) تثبط تصنيع فيتامين D الفعال (calcitriol) خارج الكلية، فلهذا تشتغل بشكل ممتاز بالحالات اللي بيها زيادة بالكالسيتريول مثل الساركويد واللمفوما.",
+      "pages": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": "hyperca-41",
+      "question": "A 72-year-old man with end-stage renal disease and congestive heart failure presents with severe symptomatic hypercalcemia (serum calcium 16.4 mg/dL) and confusion. Which intervention is indicated when aggressive IV saline hydration cannot be safely administered?",
+      "options": [
+        "A. Oral phosphate supplementation",
+        "B. High-dose thiazide diuretics",
+        "C. Hemodialysis using a calcium-free or low-calcium dialysate",
+        "D. Calcitriol therapy"
+      ],
+      "correctAnswer": 2,
+      "explanation": "لمن المريض عنده ارتفاع كالسيوم شديد ويا فشل كلوي وعجز قلب بحيث ما نكدر ننطيه سوائل وريدية هواي، فالحل المنقذ والأخير هو الغسيل الكلوي (Hemodialysis) باستخدام محلول غسيل خالي أو قليل الكالسيوم.",
+      "pages": [
+        27,
+        28
+      ]
+    },
+    {
+      "id": "hyperca-42",
+      "question": "In addition to constipation, anorexia, and nausea, hypercalcemia predisposes patients to which of the following gastrointestinal complications?",
+      "options": [
+        "A. Celiac disease and malabsorption",
+        "B. Acute pancreatitis and peptic ulcer disease",
+        "C. Ulcerative colitis and toxic megacolon",
+        "D. Achalasia and esophageal varices"
+      ],
+      "correctAnswer": 1,
+      "explanation": "بفقرة أعراض الجهاز الهضمي (Gastrointestinal)، بالإضافة للإمساك والغثيان وفقدان الشهية، ارتفاع الكالسيوم يسبب التهاب البنكرياس (Pancreatitis) وقرحة المعدة (Peptic ulcer disease).",
+      "pages": [
+        17,
+        20
+      ]
+    }
+  ],
+  "hyperkalemia": [
+    {
+      "id": "hyperk-01",
+      "question": "All those medications cause hyperkalemia EXCEPT:",
+      "options": [
+        "a. angiotensin-converting enzyme (ACE) inhibitors.",
+        "b. beta-2 adrenergic agonists.",
+        "C. angiotensin receptor blockers (ARB).",
+        "d. nonsteroidal anti-inflammatory drug."
+      ],
+      "correctAnswer": 1,
+      "explanation": "مثبطات ACE والـ ARBs ومضادات الالتهاب غير الستيرويدية (NSAIDs) كلها تقلل إفراز الألدوستيرون وتحبس البوتاسيوم بالجسم فتسبب ارتفاعه. أما محفزات مستقبلات بيتا-2 (beta-2 agonists) فتسوي العكس تماماً، تدخل البوتاسيوم لداخل الخلايا وتقلل نسبته بالدم.",
+      "pages": [
+        3,
+        8,
+        11
+      ]
+    },
+    {
+      "id": "hyperk-02",
+      "question": "Internal potassium balance mediated primarily by:",
+      "options": [
+        "a. growth hormone and dopamine.",
+        "b. Adrenaline and to lesser extent prolactin.",
+        "c. Fluid intake and glucose.",
+        "d. insulin and catecholamines, and to lesser extent aldosterone."
+      ],
+      "correctAnswer": 3,
+      "explanation": "التوازن الداخلي للبوتاسيوم (يعني حركته ودخوله من الدم لداخل الخلايا) يعتمد بالدرجة الأولى على الإنسولين والكاتيكولامينات (عن طريق تحفيز مستقبلات بيتا-2 ومضخة الصوديوم-بوتاسيوم)، وبدرجة أقل على الألدوستيرون اللي شغله الأساسي بالكلية.",
+      "pages": [
+        3,
+        4,
+        33
+      ]
+    },
+    {
+      "id": "hyperk-03",
+      "question": "Hyperkalemia commonly found in patients with;",
+      "options": [
+        "a. chronic kidney disease.",
+        "b. hyperthyroidism.",
+        "c. pregnancy.",
+        "d. alcoholism."
+      ],
+      "correctAnswer": 0,
+      "explanation": "المحاضرة تذكر بشكل صريح إن ارتفاع البوتاسيوم (Hyperkalemia) هو مضاعفة شائعة جداً عند مرضى الفشل الكلوي المزمن (CKD) والحاد لأن الكلية تفقد قدرتها على طرح البوتاسيوم الزائد بالادرار.",
+      "pages": [
+        12,
+        13
+      ]
+    },
+    {
+      "id": "hyperk-04",
+      "question": "Medications that cause hyperkalemia are:",
+      "options": [
+        "a. frusemide, torsemide and acetazolamide.",
+        "b. fludrocortisone and hydrocortisone.",
+        "c. amphotericin, cisplatin and sodium bicarbonate.",
+        "d. angiotensin-converting enzyme (ACE) inhibitors, angiotensin receptor blockers (ARB), and digoxin."
+      ],
+      "correctAnswer": 3,
+      "explanation": "أدوية ACE inhibitors و ARBs تثبط الألدوستيرون وتقلل طرح البوتاسيوم، والـ Digoxin (Digitalis) يثبط مضخة الصوديوم-بوتاسيوم فيطلع البوتاسيوم من الخلايا للدم. بينما باقي الخيارات (مثل الفوروسيميد وبيكربونات الصوديوم) بالعكس تقلل البوتاسيوم.",
+      "pages": [
+        9,
+        11
+      ]
+    },
+    {
+      "id": "hyperk-05",
+      "question": "all the following medications decreasing potassium excretion EXCEPT;",
+      "options": [
+        "a. direct renin inhibitors.",
+        "b. beta-2 adrenergic agonists",
+        "c. angiotensin enzyme inhibitors.",
+        "d. Non-steroidal ant inflammatory drugs."
+      ],
+      "correctAnswer": 1,
+      "explanation": "كل الأدوية المذكورة تثبط نظام الرينين-أنجيوتنسين-ألدوستيرون وبالتالي تقلل طرح البوتاسيوم بالكلية، ما عدا الـ beta-2 adrenergic agonists اللي ما تقلل طرحه بالكلية وإنما تدخل البوتاسيوم لداخل الخلايا وتخفض نسبته بالدم.",
+      "pages": [
+        8,
+        11
+      ]
+    },
+    {
+      "id": "hyperk-06",
+      "question": "99% of potassium located;",
+      "options": [
+        "a. Extracellularly in interstitial fluid.",
+        "b. intracellularly, mostly (75%) within cardiac cells",
+        "c. Bone marrow.",
+        "d. intracellularly, mostly (75%) within muscle cells."
+      ],
+      "correctAnswer": 3,
+      "explanation": "البوتاسيوم هو الأيون الموجب الرئيسي داخل الخلايا (حوالي 98-99% من بوتاسيوم الجسم موجود داخل الخلايا)، وأغلب هذا المخزون (حوالي 75%) موجود داخل الخلايا العضلية.",
+      "pages": [
+        3
+      ]
+    },
+    {
+      "id": "hyperk-07",
+      "question": "potassium controls its own ECF (extracellular fluid) concentrations through feedback regulation of;",
+      "options": [
+        "a. angiotensin converting enzyme release.",
+        "b. Aldosterone release.",
+        "c. Sodium release.",
+        "d. Hydrogen release"
+      ],
+      "correctAnswer": 1,
+      "explanation": "لما يرتفع تركيز البوتاسيوم بالدم (ECF)، يحفز بشكل مباشر إفراز هرمون الألدوستيرون من الغدة الكظرية، والألدوستيرون بدوره يخلي الكلية تطرح البوتاسيوم الزائد وترجع مستواه طبيعي.",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "id": "hyperk-08",
+      "question": "according to absolute serum potassium value severe hyperkalemia is defined as;",
+      "options": [
+        "a. serum potassium ≥ 4.5 mEq/L (≥4.5mmol/L)",
+        "b. serum potassium ≥ 3.5 mEq/L (≥3.5mmol/L)",
+        "c. serum potassium ≥ 6.5 mEq/L (≥6.5mmol/L)",
+        "d. serum potassium ≥ 5.5 mEq/L (≥5.5mmol/L)."
+      ],
+      "correctAnswer": 2,
+      "explanation": "بالمحاضرة مقسمين الارتفاع: البسيط (mild) لحد 5.5، والمتوسط (moderate) من 5.5 إلى 6.5، أما الارتفاع الشديد (severe hyperkalemia) فيتعرف لما يكون البوتاسيوم بالدم 6.5 أو أكثر.",
+      "pages": [
+        24,
+        25
+      ]
+    },
+    {
+      "id": "hyperk-09",
+      "question": "ECG changing in severe hyperkalemia:",
+      "options": [
+        "a. Flattening T wave.",
+        "b. Prolong QT interval.",
+        "C. Peak P wave.",
+        "d. Sine wave."
+      ],
+      "correctAnswer": 3,
+      "explanation": "بالارتفاع الشديد للبوتاسيوم، يتوسع مركب QRS لحد ما يندمج ويا موجة T ويسوي شكل موجة الجيب (Sine wave) قبل توقف القلب. أما البقية فغلط لأن موجة T تصير مدببة مو مسطحة، و QT يقصر مو يطول، وموجة P تختفي مو تصير مدببة.",
+      "pages": [
+        19,
+        24
+      ]
+    },
+    {
+      "id": "hyperk-10",
+      "question": "The most important hormone that influence active transport processes of potassium is:",
+      "options": [
+        "a. Insulin.",
+        "b. Growth hormone.",
+        "C. Cortisol.",
+        "d. Prolactin."
+      ],
+      "correctAnswer": 0,
+      "explanation": "الإنسولين هو أهم هرمون ينظم النقل الفعال للبوتاسيوم لداخل الخلايا، لأن يحفز نشاط مضخة الصوديوم-بوتاسيوم (Na-K-ATPase) بالعضلات الهيكلية ويدخل البوتاسيوم للخلية.",
+      "pages": [
+        3,
+        7,
+        27
+      ]
+    },
+    {
+      "id": "hyperk-11",
+      "question": "A 65-year-old man presented to the emergency department with acidotic breathing. He is a known case of end stage renal disease ESRD(stage 5 chronic kidney disease which requires either dialysis or renal transplantation to maintain life). Laboratory tests show the following:\nB.urea=19mmol/L(normal value .1-8.5 mmol/L) S. creatinine =986 µmol/L (normal value 62-106 µmol/L) S. potassium =9.4 meq/L\nWhich of the following ECG changes unlikely to be seen in this patient?",
+      "options": [
+        "A. U wave.",
+        "B. Peak T wave",
+        "e. Prolong QRS complex.",
+        "D. Absent P wave",
+        "E. Sine wave"
+      ],
+      "correctAnswer": 0,
+      "explanation": "هذا المريض عنده ارتفاع كلش خطير بالبوتاسيوم (9.4)، فنتوقع نشوف تغيرات ارتفاع البوتاسيوم بالتخطيط مثل: Peak T wave، تطاول QRS، اختفاء موجة P، و Sine wave. أما موجة U (U wave) فهاي تظهر بانخفاض البوتاسيوم (Hypokalemia) مو بارتفاعه، فمستحيل نشوفها هنا.",
+      "pages": [
+        19,
+        24
+      ]
+    },
+    {
+      "id": "hyperk-12",
+      "question": "A 75-year-old man with ESRD presented to the emergency department with acidotic breathing. His laboratory tests show that Serum potassium = 8.4 meq/L.\nThe first step of management is:",
+      "options": [
+        "A. Giving 25 gm of glucose and 10 unit of regular insulin.",
+        "B. Administering of 40-150 mEq of sodium bicarbonate IV over 30-60 minute.",
+        "C. Giving calcium gluconate 10-30 mg of 10% solution over 10-20 minute.",
+        "D. Urgent hemodialysis.",
+        "E. Giving loop diuretic Furosemide as bolus dose of 80 mg."
+      ],
+      "correctAnswer": 2,
+      "explanation": "مريض فشل كلوي وبوتاسيومه 8.4 (حالة طارئة جداً تهدد القلب)، أول خطوة نبدي بيها فوراً هي إعطاء الكالسيوم غلوكونات (Calcium gluconate) لأن مفعوله يشتغل خلال دقائق ويحمي غشاء القلب من التوقف (يستقر القلب)، وبعدين يلا ننطي الإنسولين والكلكوز ونسوي غسيل كلى.",
+      "pages": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": "hyperk-13",
+      "question": "Which of the following directly stimulates aldosterone secretion from the adrenal cortex in response to changes in serum potassium?",
+      "options": [
+        "A Hypokalemia",
+        "B Hyperkalemia",
+        "C Increased insulin secretion",
+        "D Decreased serum sodium alone",
+        "E Increased renal perfusion pressure"
+      ],
+      "correctAnswer": 1,
+      "explanation": "ارتفاع تركيز البوتاسيوم بالبلازما (Hyperkalemia) يحفز قشرة الغدة الكظرية بشكل مباشر حتى تفرز هرمون الألدوستيرون، واللي بدوره يزيد طرح البوتاسيوم بالكلية.",
+      "pages": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "hyperk-14",
+      "question": "A 45-year-old woman with type 1 diabetes mellitus presents with nausea, vomiting and dehydration after missing her insulin doses for two days. Which of the following best explains the elevated serum potassium despite total body potassium depletion?\nLABORATORY & CLINICAL FINDINGS\nSerum glucose: 440 mg/dL\nSerum potassium: 5.2 mmol/L\nArterial pH: 7.21 | HCO3-: 12 mmol/L\nPositive serum ketones",
+      "options": [
+        "A Increased dietary potassium intake",
+        "B Increased aldosterone secretion",
+        "C Impaired intracellular potassium uptake due to insulin deficiency",
+        "D Increased renal potassium reabsorption",
+        "E Increased activity of Na+/K+-ATPase"
+      ],
+      "correctAnswer": 2,
+      "explanation": "المريضة عدها حموضة كيتونية سكرية (DKA) بسبب ترك الإنسولين. صحيح مخزون البوتاسيوم الكلي بجسمها قليل بسبب التبول المستمر، بس بالتحليل يطلع عالي بالدم لأن نقص الإنسولين يمنع دخول البوتاسيوم للخلايا، وارتفاع السكر يسحب المي والبوتاسيوم من داخل الخلايا للدم.",
+      "pages": [
+        7,
+        23
+      ]
+    },
+    {
+      "id": "hyperk-15",
+      "question": "All the following can cause pseudohyperkalemia EXCEPT:",
+      "options": [
+        "a. in vitro hemolysis of red blood cells.",
+        "b. marked thrombocytosis.",
+        "c. marked leukocytosis.",
+        "d. severe metabolic acidosis."
+      ],
+      "correctAnswer": 3,
+      "explanation": "الارتفاع الكاذب بالبوتاسيوم (Pseudohyperkalemia) يصير داخل أنبوبة التحليل بعد سحب الدم، مثل تكسر كريات الدم الحمر أثناء السحب، أو الزيادة الشديدة بالصفيحات الدموية (thrombocytosis) أو كريات الدم البيض (leukocytosis). أما الحماض الأيضي الشديد (severe metabolic acidosis) فيسبب ارتفاع حقيقي بالبوتاسيوم داخل جسم المريض مو ارتفاع كاذب.",
+      "pages": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "hyperk-16",
+      "question": "Intravenous calcium gluconate is administered in severe hyperkalemia primarily to:",
+      "options": [
+        "a. promote intracellular shift of potassium into skeletal muscle.",
+        "b. enhance renal excretion of potassium in the distal nephron.",
+        "c. antagonize the cardiac membrane excitability without lowering serum potassium.",
+        "d. bind potassium in the gastrointestinal tract to prevent absorption."
+      ],
+      "correctAnswer": 2,
+      "explanation": "الكالسيوم غلوكونات بالوريد ما ينزل مستوى البوتاسيوم بالدم أبداً، وإنما وظيفته الأساسية يعاكس تأثير البوتاسيوم السام على غشاء عضلة القلب ويحمي القلب من عدم الانتظام والتوقف لحد ما تشتغل بقية العلاجات.",
+      "pages": [
+        25,
+        26
+      ]
+    }
+  ],
+  "hypokalemia": [
+    {
+      "id": "hypok-01",
+      "question": "The following can cause hypokalemia, except:",
+      "options": [
+        "A. Conn's syndrome.",
+        "B. Acute diarrhoea caused by Vibrio cholerae.",
+        "C. Cushing's syndrome.",
+        "D. Insulin therapy.",
+        "E Beta adrenergic blocker."
+      ],
+      "correctAnswer": 4,
+      "explanation": "البيتا بلوكر (Beta blockers) تمنع دخول البوتاسيوم للخلايا فترفع نسبته بالدم ما تنزله، عكس البقية اللي كلهم يسببون هبوط بالبوتاسيوم (hypokalemia).",
+      "pages": [
+        5
+      ]
+    },
+    {
+      "id": "hypok-02",
+      "question": "Which of the following not common clinical features of hypokalaemia:",
+      "options": [
+        "A. Diarrhoea.",
+        "B. Palpitatio",
+        "C. Paralysis",
+        "D. Skeletal muscles cramping",
+        "E. Paresthesia"
+      ],
+      "correctAnswer": 0,
+      "explanation": "الإسهال (Diarrhoea) هو سبب من أسباب نقص البوتاسيوم مو عرض ناتج عنه؛ لأن نقص البوتاسيوم يسبب شلل بأمعاء البطن (ileus) وإمساك مو إسهال.",
+      "pages": [
+        17
+      ]
+    },
+    {
+      "id": "hypok-03",
+      "question": "The following are medicines that can cause hypokalaemia, except:",
+      "options": [
+        "A. Loop and thiazide diuretics.",
+        "B. Insulin.",
+        "C. Beta 2-adrenergic agonists e.g. salbutamol.",
+        "D. Corticosteroids.",
+        "E. Non - steroidal anti-inflammatory drugs (NASDs)."
+      ],
+      "correctAnswer": 4,
+      "explanation": "المسكنات (NSAIDs) ما تنزل البوتاسيوم (بالعكس ممكن ترفعه لأنها تقلل الرينين والألدوستيرون)، بينما المدررات والأنسولين والفينتولين (salbutamol) والكورتيزون كلهم مذكورين بالمحاضرة كأسباب لهبوط البوتاسيوم.",
+      "pages": [
+        4,
+        9
+      ]
+    },
+    {
+      "id": "hypok-04",
+      "question": "The most important hormone that influences active transport processes of potassium is:",
+      "options": [
+        "A Insulin",
+        "B Growth hormone",
+        "C Cortisol",
+        "D Prolactin"
+      ],
+      "correctAnswer": 0,
+      "explanation": "الأنسولين هو الهرمون الأساسي اللي ينشط مضخة (Na-K-ATPase) ويدخل البوتاسيوم لداخل خلايا العضلات والكبد.",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "id": "hypok-05",
+      "question": "In hypokalemia due to diuretic therapy, which additional electrolyte disturbance is most commonly seen?",
+      "options": [
+        "A Hypernatremia",
+        "B Hypocalcemia",
+        "C Hypomagnesemia",
+        "D Hypophosphatemia",
+        "E Hyperchloremia"
+      ],
+      "correctAnswer": 2,
+      "explanation": "نقص المغنيسيوم (Hypomagnesemia) يصير ويا نقص البوتاسيوم بنسبة توصل لـ 40% خاصة ويا المدررات، وحتى ما نكدر نصلح البوتاسيوم إلا نصلح المغنيسيوم وياه.",
+      "pages": [
+        12,
+        17
+      ]
+    },
+    {
+      "id": "hypok-06",
+      "question": "Which of the following directly stimulates aldosterone secretion from the adrenal cortex in response to changes in serum potassium?",
+      "options": [
+        "A Hypokalemia",
+        "B Hyperkalemia",
+        "C Increased insulin secretion",
+        "D Decreased serum sodium alone",
+        "E Increased renal perfusion pressure"
+      ],
+      "correctAnswer": 1,
+      "explanation": "ارتفاع البوتاسيوم بالدم (Hyperkalemia) هو اللي يحفز الغدة الكظرية مباشرة حتى تفرز هرمون الألدوستيرون ويطرح البوتاسيوم الزايد بالإدرار.",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "id": "hypok-07",
+      "question": "40-year-old male admitted to the cardiology care unit in the Al Diwaniya Teaching Hospital due to dyspnea, orthopnea and paroxysmal nocturnal dyspnea and treated as heart failure, a few days later dyspnea disappearing and his clinical condition being better, but he complaining from bilateral leg numbness, paresthesia and gradual weakness. The past medical history of this patient was unremarkable apart from long-term drinking. What's the most likely cause for his new symptom?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        BP: 115/60 mmHg | Pulse: 70 bpm | Temp: 36.5°C\n\n        CBC: Normal | Urea: 32 mg/dL | Cr: 0.5 mg/dL\n\n        ALT: 70 IU/L | AST: 88 IU/L | ALP: 170 IU/L | TSB: 2.2 (high) | Albumin: 2.1 mg/dL\n\n        Serum potassium: 2.1 mEq/L",
+      "options": [
+        "A Renal failure.",
+        "B Delirium tremens.",
+        "C Anorexia nervosa.",
+        "D Lymphoma."
+      ],
+      "correctAnswer": 1,
+      "explanation": "المريض يشرب كحول لفترة طويلة وانقطع عنه بالمستشفى فصار عنده انسحاب كحولي (Delirium tremens)، وهذا يرفع الأدرينالين بالدم ويدخل البوتاسيوم للخلايا ويسوي شلل وضعف بالرجلين.",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "id": "hypok-08",
+      "question": "Most common cause of hypokalemia is:",
+      "options": [
+        "A Excessive loss of potassium from skin.",
+        "B Excessive loss of potassium from gastrointestinal tract.",
+        "C Excessive loss of potassium from renal system.",
+        "D Inadequate intake of potassium."
+      ],
+      "correctAnswer": 2,
+      "explanation": "أكثر سبب شائع لنقص البوتاسيوم هو فقدانه الزايد عن طريق الكلى بالإدرار (مثل استخدام المدررات).",
+      "pages": [
+        3,
+        9
+      ]
+    },
+    {
+      "id": "hypok-09",
+      "question": "Severe hypokalemia is:",
+      "options": [
+        "A Serum potassium level less than 3.0 mEq.",
+        "B Serum potassium level less than 2.9 mEq.",
+        "C Serum potassium level less than 2.5 mEq.",
+        "D Serum potassium level less than 2.0 mEq."
+      ],
+      "correctAnswer": 2,
+      "explanation": "حسب المحاضرة، النقص الشديد بالبوتاسيوم (Severe hypokalemia) يتعرف لما ينزل مستواه بالدم جوه 2.5 mEq/L، وهنا تبدي أعراض ضعف العضلات القوي.",
+      "pages": [
+        16,
+        23
+      ]
+    },
+    {
+      "id": "hypok-10",
+      "question": "All the following drugs induce increased renal loss of potassium EXCEPT:",
+      "options": [
+        "A Acetazolamide.",
+        "B Captopril.",
+        "C Furosemide.",
+        "D Chlorthalidone."
+      ],
+      "correctAnswer": 1,
+      "explanation": "الكابتوبريل (Captopril) مثبط لإنزيم ACE ويقلل الألدوستيرون فيحبس البوتاسيوم ويرفعه، بينما البقية كلهم مدررات تطرح البوتاسيوم بالإدرار.",
+      "pages": [
+        9,
+        22
+      ]
+    },
+    {
+      "id": "hypok-11",
+      "question": "28 years old male admitted to the emergency department with sudden attacks of muscle paralysis and severe hypokalemia (serum potassium often <2.5 mEq/L 2.5 mmol/L), following intense exercise. What's the most cause?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Serum potassium: <2.5 mEq/L (2.5 mmol/L)",
+      "options": [
+        "A Thyrotoxic periodic paralysis.",
+        "B Sporadic periodic paralysis.",
+        "C Familial hypokalemic periodic paralysis.",
+        "D Alkalemia (either respiratory or metabolic alkalosis)."
+      ],
+      "correctAnswer": 2,
+      "explanation": "شاب صغير يصير عنده شلل مفاجئ وهبوط حاد بالبوتاسيوم بعد التمارين القوية أو أكل السكريات، هذا الوصف الكلاسيكي للشلل الدوري العائلي (Familial hypokalemic periodic paralysis).",
+      "pages": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "hypok-12",
+      "question": "32-year-old male truck driver admitted to the emergency department complain from sudden attacks of muscle paralysis after high-carb diet. What the investigation that's would be beneficial in his diagnosis?",
+      "options": [
+        "A Serum calcium.",
+        "B Serum potassium.",
+        "C Serum vitamin D level.",
+        "D Serum sodium."
+      ],
+      "correctAnswer": 1,
+      "explanation": "نوبات الشلل المفاجئة اللي تصير وره وجبة دسمة بالكاربوهيدرات سببها دخول البوتاسيوم المفاجئ للخلايا بسبب الأنسولين، فأهم تحليل نشيكه هو مستوى البوتاسيوم بالدم (Serum potassium).",
+      "pages": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "hypok-13",
+      "question": "In the previous question (Q6 — muscle paralysis after high-carb diet) the most likely diagnosis is?",
+      "options": [
+        "A Hypokalemic periodic paralysis.",
+        "B Milk alkali syndrome.",
+        "C Hypernatremic hypokalemic paralysis.",
+        "D Renal tubular acidosis."
+      ],
+      "correctAnswer": 0,
+      "explanation": "نفس فكرة السؤال القبله، الشلل المؤقت بعد أكل الكاربوهيدرات سببه مرض (Hypokalemic periodic paralysis).",
+      "pages": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "hypok-14",
+      "question": "40-year-old Korean woman complaining from long history of hyperthyroidism non adherence to her treatment seek medical advice due to muscle weakness and paralysis. The most likely cause of her paralysis is:",
+      "options": [
+        "A Delirium tremens.",
+        "B Sporadic periodic paralysis.",
+        "C Thyrotoxic periodic paralysis.",
+        "D Pernicious anemia."
+      ],
+      "correctAnswer": 2,
+      "explanation": "المريضة عدها فرط نشاط بالغدة الدرقية (hyperthyroidism) وما ملتزمة بالعلاج، فصار عدها شلل بسبب هبوط البوتاسيوم المرتبط بالغدة الدرقية (Thyrotoxic periodic paralysis).",
+      "pages": [
+        5
+      ]
+    },
+    {
+      "id": "hypok-15",
+      "question": "Internal potassium balance mediated primarily by:",
+      "options": [
+        "A Growth hormone and dopamine.",
+        "B Adrenaline and to lesser extent prolactin.",
+        "C Fluid intake and glucose.",
+        "D Insulin and catecholamines, and to lesser extent aldosterone."
+      ],
+      "correctAnswer": 3,
+      "explanation": "توزيع البوتاسيوم بين داخل وخارج الخلايا (Internal balance) يتحكم بيه بشكل أساسي الأنسولين والكاتيكولامينات (مثل الأدرينالين) وبدرجة أقل الألدوستيرون.",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "id": "hypok-16",
+      "question": "Neurological findings associated with severe hypokalemia (serum potassium <2.5 mEq/L) can also be present in:",
+      "options": [
+        "A Stroke.",
+        "B Multiple sclerosis.",
+        "C Myasthenia gravis.",
+        "D Meningitis."
+      ],
+      "correctAnswer": 2,
+      "explanation": "الضعف العضلي والشلل الصاعد اللي يسببه نقص البوتاسيوم الشديد يشبه هواية الوهن العضلي الوبيل (Myasthenia gravis).",
+      "pages": [
+        16
+      ]
+    },
+    {
+      "id": "hypok-17",
+      "question": "Familial hypokalemic periodic paralysis:",
+      "options": [
+        "A Is rare autosomal recessive disease characterized by sudden attacks of muscle paralysis and severe hypokalemia.",
+        "B Is rare autosomal dominant disease characterized by sudden attacks of muscle paralysis and severe hypokalemia.",
+        "C Is rare autosomal recessive disease characterized by sudden attacks of muscle paralysis and severe hyperkalemia.",
+        "D Is rare autosomal recessive disease characterized by sudden attacks of muscle paralysis and severe hypercalcemia."
+      ],
+      "correctAnswer": 1,
+      "explanation": "المحاضرة تذكر نصاً إنه مرض وراثي نادر ينتقل بصفة سائدة (autosomal dominant) ويسبب نوبات شلل مفاجئة وهبوط شديد بالبوتاسيوم.",
+      "pages": [
+        5
+      ]
+    },
+    {
+      "id": "hypok-18",
+      "question": "99% of potassium located:",
+      "options": [
+        "A Extracellularly in interstitial fluid.",
+        "B Intracellularly, mostly (75%) within cardiac cells.",
+        "C Bone marrow.",
+        "D Intracellularly, mostly (75%) within muscle cells."
+      ],
+      "correctAnswer": 3,
+      "explanation": "أكثر من 98-99% من بوتاسيوم الجسم موجود داخل الخلايا (Intracellularly)، وأغلبه متركز بالخلايا العضلية.",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "id": "hypok-19",
+      "question": "Potassium controls its own ECF (extracellular fluid) concentrations through feedback regulation of:",
+      "options": [
+        "A Angiotensin-converting enzyme release.",
+        "B Aldosterone release.",
+        "C Sodium release.",
+        "D Hydrogen release."
+      ],
+      "correctAnswer": 1,
+      "explanation": "البوتاسيوم ينظم مستواه بالدم من خلال التحكم بإفراز هرمون الألدوستيرون؛ إذا زاد البوتاسيوم ينفرز ألدوستيرون حتى يطرحه بالكلى.",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "id": "hypok-20",
+      "question": "High prevalence of hypokalemia in patient populations:",
+      "options": [
+        "A Patients with diabetes mellitus.",
+        "B Patients receiving renin angiotensin aldosterone drugs inhibitors.",
+        "C Patients with heart failure.",
+        "D Patients receiving diuretic therapy."
+      ],
+      "correctAnswer": 3,
+      "explanation": "أكثر فئة من المرضى يصير عدهم نقص بوتاسيوم هم اللي ياخذون أدوية مدررة للبول (diuretic therapy).",
+      "pages": [
+        9
+      ]
+    },
+    {
+      "id": "hypok-21",
+      "question": "The most common cause of hypokalemia is:",
+      "options": [
+        "A Left ventricular hypertrophy and heart failure.",
+        "B Chronic kidney disease.",
+        "C Renal loss.",
+        "D Addison's disease."
+      ],
+      "correctAnswer": 2,
+      "explanation": "السبب الأكثر شيوعاً لهبوط البوتاسيوم هو فقدانه الزايد عن طريق الكلى (Renal loss).",
+      "pages": [
+        3,
+        9
+      ]
+    },
+    {
+      "id": "hypok-22",
+      "question": "Familial hypokalemic periodic paralysis is:",
+      "options": [
+        "A Characterized by sudden attacks of arrhythmia and severe hypokalemia.",
+        "B Characterized by sudden attacks of muscle paralysis and severe hyperkalemia.",
+        "C Characterized by sudden attacks of hypertension and severe hypokalemia.",
+        "D Characterized by sudden attacks of muscle paralysis and severe hypokalemia."
+      ],
+      "correctAnswer": 3,
+      "explanation": "هذا المرض يتميز بنوبات مفاجئة من شلل العضلات ويا هبوط حاد بمستوى البوتاسيوم بالدم.",
+      "pages": [
+        5
+      ]
+    },
+    {
+      "id": "hypok-23",
+      "question": "Severe hypokalemia (serum potassium <2.5 mEq/L) can also be present in other conditions such as:",
+      "options": [
+        "A Erythrocytosis.",
+        "B Myasthenia gravis.",
+        "c Leukocytosis.",
+        "D Polycythemia."
+      ],
+      "correctAnswer": 1,
+      "explanation": "نفس فكرة سؤال 16، الضعف العضلي الشديد هنا يتشابه سريرياً ويا مرض الوهن العضلي (Myasthenia gravis).",
+      "pages": [
+        16
+      ]
+    },
+    {
+      "id": "hypok-24",
+      "question": "Neurological manifestations of hypokalemia are:",
+      "options": [
+        "A Facial palsy and headache.",
+        "B Urine incontinence and lower limbs paresthesia.",
+        "C Flaccid muscle weakness and ascending paralysis.",
+        "D Seizure and vomiting."
+      ],
+      "correctAnswer": 2,
+      "explanation": "نقص البوتاسيوم يسبب ضعف ارتخائي بالعضلات يبدي من الرجلين ويصعد لفوك (ascending paralysis).",
+      "pages": [
+        16
+      ]
+    },
+    {
+      "id": "hypok-25",
+      "question": "A 58-year-old man presents with increasing fatigue, mild swelling in his ankles and occasional dizziness when standing quickly. His past medical history includes long-standing hypertension, difficult to control despite a calcium channel blocker and a thiazide diuretic. BP is 162/94 mmHg. Which of the following is the most likely diagnosis?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Serum K+: 3.0 mmol/L | Serum Na+: 142 mmol/L\n\n        Plasma renin activity: Low | Plasma aldosterone: High\n\n        ECG: U-waves, suggestive of hypokalemia\n\n        Abdominal CT: Bilateral adrenal hyperplasia without obvious mass",
+      "options": [
+        "A Primary hyperaldosteronism (Conn's syndrome)",
+        "B Secondary hyperaldosteronism",
+        "C Chronic kidney disease",
+        "D Pheochromocytoma",
+        "E Addison's disease"
+      ],
+      "correctAnswer": 0,
+      "explanation": "ضغط عالي مع هبوط بوتاسيوم، والرينين نازل والألدوستيرون عالي وتضخم بالغدة الكظرية، هذا تشخيص واضح لفرط الألدوستيرونية الأولي (Conn's syndrome).",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "id": "hypok-26",
+      "question": "(Follow-up to Initial Q25 — Bilateral Adrenal Hyperplasia)\nWhich medication would be most appropriate for treating this patient's underlying disorder?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Diagnosis: Bilateral adrenal hyperplasia (Primary hyperaldosteronism)",
+      "options": [
+        "A Furosemide",
+        "B Spironolactone",
+        "C Lisinopril",
+        "D Atenolol",
+        "E Amlodipine"
+      ],
+      "correctAnswer": 1,
+      "explanation": "بعلاج فرط الألدوستيرون الأولي الناتج عن تضخم الغدتين، نفضل السبايرونولاكتون (Spironolactone) لأنه يقفل مستقبلات الألدوستيرون مباشرة ويحمي القلب والأوعية.",
+      "pages": [
+        22
+      ]
+    },
+    {
+      "id": "hypok-27",
+      "question": "A 20-year-old female patient was admitted to the emergency department because of bilateral leg weakness. At presentation, her potassium level was 1.7 mEq/L, and an electrocardiogram (ECG) showed U waves. She was admitted to the hospital for intravenous potassium replacement. The past medical history of the patient was a gradual bilateral leg weakness, sensation of numbness, and occasional dull pain for over two weeks. Serial blood pressure measurements showed elevated values around 160/110 mmHg, pulse 90/min regular, temperature 37°C oral, and she was euvolemic. What is the most likely diagnosis?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Potassium: 1.7 mEq/L | ECG: U waves\n\n        BP: 160/110 mmHg | Euvolemic\n\n        ABG: Metabolic alkalosis",
+      "options": [
+        "A Bartter syndrome.",
+        "B Gitelman syndrome.",
+        "C Primary hyperaldosteronism.",
+        "D Distal renal tubular acidosis."
+      ],
+      "correctAnswer": 2,
+      "explanation": "المريضة عدها ضغط عالي (160/110) مع هبوط بوتاسيوم وقلوية بالدم (metabolic alkalosis)؛ متلازمة بارتر وجيتلمان ضغطهم نازل أو طبيعي، والـ RTA يسوي حموضة، فيبقى فرط الألدوستيرون الأولي هو الجواب.",
+      "pages": [
+        10,
+        12
+      ]
+    },
+    {
+      "id": "hypok-28",
+      "question": "A 23-year-old woman is evaluated in the emergency department for a 2-month history of progressive leg weakness. She has been unable to ambulate for 1 day. She reports no diarrhoea or weight loss. Medical history is remarkable for autoimmune disease. She takes no medication. Diffuse weakness is noted most prominently in the legs, grade 3/5. Which of the following is the most likely diagnosis?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Serum potassium: 1.9 mEq/L\n\n        ABG: Metabolic acidosis\n\n        Kidney ultrasound: Nephrocalcinosis",
+      "options": [
+        "A Laxative abuse.",
+        "B Hypokalemic distal (type one) renal tubular acidosis.",
+        "C Gitelman syndrome.",
+        "D Proximal (type two) renal tubular acidosis."
+      ],
+      "correctAnswer": 1,
+      "explanation": "وجود مرض مناعي مع حموضة بالدم (metabolic acidosis) وتكلس بالكلى (nephrocalcinosis) وهبوط بوتاسيوم يثبت إنه (Distal type 1 RTA).",
+      "pages": [
+        12,
+        13
+      ]
+    },
+    {
+      "id": "hypok-29",
+      "question": "All the following syndromes cause hypokalemia EXCEPT:",
+      "options": [
+        "A Cushing syndrome.",
+        "B Gitelman syndrome.",
+        "C Heart failure.",
+        "D Bartter syndrome."
+      ],
+      "correctAnswer": 2,
+      "explanation": "متلازمة كوشينغ وبارتر وجيتلمان كلهم يسببون فقدان البوتاسيوم، أما عجز القلب (Heart failure) بحد ذاته يقلل تروية الكلى ويحبس البوتاسيوم (إلا إذا المريض أخذ مدررات).",
+      "pages": [
+        13,
+        22
+      ]
+    },
+    {
+      "id": "hypok-30",
+      "question": "Ten years old male presented with chronic hypokalemia, polyuria, low blood pressure, fatigue and muscle cramps. What's the most cause?",
+      "options": [
+        "A Liddle syndrome.",
+        "B Bartter syndrome.",
+        "C Fanconi syndrome.",
+        "D Cushing syndrome."
+      ],
+      "correctAnswer": 1,
+      "explanation": "طفل عمره 10 سنوات عنده هبوط بوتاسيوم مزمن وكثرة إدرار وضغط نازل، هذا يشبه شغل مدررات اللوب وهي متلازمة بارتر (Bartter syndrome).",
+      "pages": [
+        13
+      ]
+    },
+    {
+      "id": "hypok-31",
+      "question": "Hypokalemia and increase systolic and diastolic blood pressure (hypertension) may be due to:",
+      "options": [
+        "A Bartter syndrome.",
+        "B Liddle syndrome.",
+        "C Gitelman syndrome.",
+        "D Diuretic abuse."
+      ],
+      "correctAnswer": 1,
+      "explanation": "متلازمة ليدل (Liddle syndrome) تسبب ارتفاع بالضغط مع هبوط بالبوتاسيوم لأن قنوات الصوديوم (ENaC) تشتغل زيادة وتحبس صوديوم وماء وتطرح بوتاسيوم، عكس بارتر وجيتلمان اللي ضغطهم نازل.",
+      "pages": [
+        13
+      ]
+    },
+    {
+      "id": "hypok-32",
+      "question": "All the following disease cause hypokalemia EXCEPT:",
+      "options": [
+        "A Liddle syndrome.",
+        "B Bartter syndrome.",
+        "C Addison disease.",
+        "D Fanconi syndrome."
+      ],
+      "correctAnswer": 2,
+      "explanation": "مرض أديسون (Addison disease) يصير بيه نقص بهرمون الألدوستيرون، فيرتفع البوتاسيوم بالدم (hyperkalemia) ما ينزل، بينما البقية كلهم يطرحون البوتاسيوم.",
+      "pages": [
+        13,
+        21
+      ]
+    },
+    {
+      "id": "hypok-33",
+      "question": "Conditions that cause renal loss of potassium is:",
+      "options": [
+        "A Gitelman syndrome.",
+        "B Addison's disease.",
+        "C Sickle cell anemia.",
+        "D Amyloidosis."
+      ],
+      "correctAnswer": 0,
+      "explanation": "متلازمة جيتلمان (Gitelman syndrome) هي خلل وراثي بأنابيب الكلى يشبه شغل مدررات الثيازايد ويخلي الكلية تطرح بوتاسيوم هواية.",
+      "pages": [
+        13
+      ]
+    },
+    {
+      "id": "hypok-34",
+      "question": "Which of the following electrocardiographic (ECG) changes is classically associated with hypokalemia?",
+      "options": [
+        "A Peaked T waves and shortened QT interval",
+        "B T-wave flattening, ST-segment depression, and prominent U waves",
+        "C Prolonged PR interval and widened QRS complex with sine-wave pattern",
+        "D Elevated J-point (Osborn wave) and shortened PR interval"
+      ],
+      "correctAnswer": 1,
+      "explanation": "التخطيط الكلاسيكي لنقص البوتاسيوم يبين نزول بقطعة ST، وتسطح بموجة T، وظهور موجة U واضحة.",
+      "pages": [
+        17
+      ]
+    },
+    {
+      "id": "hypok-35",
+      "question": "A 34-year-old woman presents with severe hypokalemia (2.4 mEq/L) and metabolic alkalosis after 5 days of persistent vomiting due to gastric outlet obstruction. What is the primary mechanism responsible for her potassium depletion?",
+      "options": [
+        "A Direct loss of potassium-rich gastric secretions in the vomitus",
+        "B Volume depletion-induced secondary hyperaldosteronism and bicarbonaturia enhancing renal potassium excretion",
+        "C Insulin-mediated intracellular shift triggered by starvation",
+        "D Inhibition of Na+/K+-ATPase in skeletal muscle"
+      ],
+      "correctAnswer": 1,
+      "explanation": "عصارة المعدة بيها بوتاسيوم قليل، فالسبب الرئيسي لهبوط البوتاسيوم بالتقيؤ هو الجفاف اللي يرفع الألدوستيرون، وزيادة البيكربونات بالبول اللي تسحب البوتاسيوم وياها وتطرحه عن طريق الكلى.",
+      "pages": [
+        8
+      ]
+    },
+    {
+      "id": "hypok-36",
+      "question": "A 46-year-old man is evaluated for unexplained hypokalemia. A 24-hour urine collection is performed to determine the etiology. Which laboratory finding indicates an extrarenal cause of potassium loss or remote diuretic use?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Serum K+: 2.7 mEq/L\n\n        24-hour urine K+: 10 mEq/day\n\n        Spot urine K+/creatinine ratio: 9 mEq/g",
+      "options": [
+        "A Impaired renal potassium conservation",
+        "B Primary hyperaldosteronism",
+        "C Extrarenal potassium loss (such as gastrointestinal loss)",
+        "D Active loop diuretic abuse"
+      ],
+      "correctAnswer": 2,
+      "explanation": "من يكون طرح البوتاسيوم بالإدرار قليل جداً (أقل من 15-25 mEq باليوم)، معناها الكلى سليمة ودا تحاول تحافظ على البوتاسيوم، فالفقدان صاير من خارج الكلى (مثل الجهاز الهضمي).",
+      "pages": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "hypok-37",
+      "question": "A 29-year-old man is admitted with severe symptomatic hypokalemia and prominent U waves on ECG. Intravenous potassium chloride (KCl) replacement is ordered. Which intravenous fluid should be selected as the carrier solution initially, and why?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        Serum K+: 2.1 mEq/L | ECG: Prominent U waves and frequent PVCs",
+      "options": [
+        "A 5% Dextrose in water (D5W), to provide cellular energy for Na+/K+-ATPase",
+        "B 0.9% Normal saline, because dextrose-containing fluids stimulate insulin release and can transiently worsen hypokalemia",
+        "C Lactated Ringer's solution, because lactate rapidly corrects accompanying metabolic acidosis",
+        "D 3% Hypertonic saline, to prevent cerebral edema during rapid potassium infusion"
+      ],
+      "correctAnswer": 1,
+      "explanation": "ننطي البوتاسيوم ويا النورمال سلاين (0.9% Normal saline) مو ويا الكلوكوز (Dextrose)، لأن السكر يحفز إفراز الأنسولين وهذا راح يدخل البوتاسيوم للخلايا ويزيد الهبوط سوءاً.",
+      "pages": [
+        4,
+        24
+      ]
+    },
+    {
+      "id": "hypok-38",
+      "question": "In a patient requiring intravenous potassium chloride replacement through a peripheral venous line without continuous cardiac monitoring, what is the standard maximum recommended infusion rate?",
+      "options": [
+        "A 5 mEq/hour",
+        "B 10–20 mEq/hour",
+        "C 40 mEq/hour",
+        "D 60 mEq/hour"
+      ],
+      "correctAnswer": 1,
+      "explanation": "أعلى سرعة مسموح بيها لإعطاء البوتاسيوم بالوريد المحيطي بالحالات الاعتيادية هي من 10 إلى 20 mEq بالساعة حتى ما يسوي تهيج بالوريد أو خربطة بدقات القلب.",
+      "pages": [
+        25
+      ]
+    },
+    {
+      "id": "hypok-39",
+      "question": "A 50-year-old woman with chronic untreated hypokalemia complains of persistent polyuria and polydipsia with normal blood glucose and serum calcium levels. Which mechanism best explains her urinary symptoms?",
+      "options": [
+        "A Central diabetes insipidus due to decreased ADH secretion",
+        "B Nephrogenic diabetes insipidus caused by downregulation of aquaporin-2 water channels in the collecting duct",
+        "C Osmotic diuresis secondary to glycosuria",
+        "D Psychogenic polydipsia induced by neuromuscular irritability"
+      ],
+      "correctAnswer": 1,
+      "explanation": "نقص البوتاسيوم المزمن يأثر على الكلى ويضعف قدرتها على تركيز البول (Impaired concentrating ability) فيسبب سكري كاذب كلوي وكثرة إدرار وعطش.",
+      "pages": [
+        18
+      ]
+    },
+    {
+      "id": "hypok-40",
+      "question": "A 48-year-old man presents with hypertension, muscle weakness, and hypokalemia. He denies taking diuretics or corticosteroids, but reports consuming large quantities of natural licorice daily for several months. Which mechanism accounts for his clinical presentation?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        BP: 166/98 mmHg | Serum K+: 2.5 mEq/L\n\n        Arterial pH: 7.49 | HCO3-: 33 mEq/L\n\n        Plasma renin activity: Suppressed | Plasma aldosterone: Suppressed",
+      "options": [
+        "A Direct stimulation of renin release from the juxtaglomerular apparatus",
+        "B Inhibition of 11β-hydroxysteroid dehydrogenase type 2 (11β-HSD2), allowing cortisol to activate mineralocorticoid receptors",
+        "C Gain-of-function mutation in the epithelial sodium channel (ENaC)",
+        "D Inhibition of the Na+/K+/2Cl- cotransporter in the thick ascending limb"
+      ],
+      "correctAnswer": 1,
+      "explanation": "عرق السوس (Licorice) يثبط إنزيم (11β-HSD2) اللي يكسر الكورتيزول بالكلى، فيقوم الكورتيزول يشتغل كأنه ألدوستيرون ويرفع الضغط وينزل البوتاسيوم.",
+      "pages": [
+        10,
+        11
+      ]
+    },
+    {
+      "id": "hypok-41",
+      "question": "A 54-year-old man with severe pernicious anemia is started on parenteral vitamin B12 therapy. Forty-eight hours later, he develops acute weakness and his serum potassium drops from 4.1 mEq/L to 2.4 mEq/L. What is the most likely mechanism of his hypokalemia?",
+      "options": [
+        "A Increased renal potassium excretion induced by vitamin B12",
+        "B Rapid intracellular uptake of potassium by newly proliferating hematopoietic cells",
+        "C Diarrhea caused by gastrointestinal mucosal regeneration",
+        "D Secondary hyperparathyroidism"
+      ],
+      "correctAnswer": 1,
+      "explanation": "من ننطي فيتامين B12 لعلاج فقر الدم الخبيث، نخاع العظم ينشط فجأة ويصنع كريات دم جديدة بسرعة، وهذي الخلايا الجديدة تسحب البوتاسيوم من الدم لداخلها فينزل مستواه.",
+      "pages": [
+        6
+      ]
+    },
+    {
+      "id": "hypok-42",
+      "question": "A 61-year-old man newly diagnosed with acute myeloid leukemia has a routine blood sample drawn and left at room temperature for 3 hours before analysis. He is completely asymptomatic with a normal ECG. Which condition best explains his laboratory report?",
+      "lab": "LABORATORY & CLINICAL FINDINGS\n        WBC: 195,000/μL | Hb: 8.2 g/dL | Platelets: 42,000/μL\n\n        Reported serum K+: 2.3 mEq/L | ECG: Normal sinus rhythm, no U waves",
+      "options": [
+        "A Familial hypokalemic periodic paralysis",
+        "B Renal tubular acidosis",
+        "C Pseudohypokalemia due to in vitro potassium uptake by metabolically active leukocytes",
+        "D Acute tumor lysis syndrome"
+      ],
+      "correctAnswer": 2,
+      "explanation": "هذا هبوط كاذب بالبوتاسيوم (Pseudohypokalemia)؛ لأن كريات الدم البيض كلش هواية (195 ألف) ونشطة، ومن انتركت العينة بدرجة حرارة الغرفة 3 ساعات سحبت البوتاسيوم من البلازما داخل التيوب، بدليل المريض ما عنده أي أعراض وتخطيطه طبيعي.",
+      "pages": [
+        6
+      ]
+    },
+    {
+      "id": "hypok-43",
+      "question": "Hypokalemia significantly increases the risk of life-threatening ventricular arrhythmias in patients receiving which of the following medications due to enhanced drug binding to Na+/K+-ATPase?",
+      "options": [
+        "A Lisinopril",
+        "B Digoxin",
+        "C Spironolactone",
+        "D Propranolol"
+      ],
+      "correctAnswer": 1,
+      "explanation": "نقص البوتاسيوم يزيد ارتباط علاج الديجوكسين (Digoxin) بمضخة الصوديوم والبوتاسيوم بالقلب، وهذا يضاعف خطر التسمم بالديجوكسين وحدوث خربطة خطيرة بدقات القلب.",
+      "pages": [
+        16,
+        17,
+        19
+      ]
+    }
+  ]
+};
+/* ===== QUIZ DATA : END ===== */
+
+/* ===== PROGRESS (localStorage) ===== */
+const STORE_KEY = "al_witify_progress_v1";
+let mem = null; // fallback if localStorage is blocked
+function loadProgress(){
+  try{ const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : {}; }catch(e){ return mem || {}; }
+}
+function saveProgress(p){
+  mem = p;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(p)); }catch(e){}
+}
+let progress = loadProgress();            // { category: { questionId: chosenIndex } }
+function answeredCount(cat){
+  const a = progress[cat] || {};
+  return quizData[cat].filter(q => q.id in a).length;
+}
+function updateProgressBar(cat){
+  const n = answeredCount(cat), t = quizData[cat].length;
+  document.getElementById("qCount").textContent = n + " / " + t;
+  document.getElementById("qBar").style.width = (t ? n / t * 100 : 0) + "%";
+}
+function updateHomeProgress(){
+  categories.forEach(c => {
+    const n = answeredCount(c.key), t = quizData[c.key].length;
+    const el = document.getElementById("hp-" + c.key);
+    el.querySelector(".t").textContent = n + " / " + t;
+    el.querySelector(".d").textContent = (t && n === t) ? "✓ Completed" : Math.round(t ? n / t * 100 : 0) + "%";
+    el.querySelector("i").style.width = (t ? n / t * 100 : 0) + "%";
+  });
+}
+function resetCategoryProgress(cat){
+  delete progress[cat]; saveProgress(progress);
+  renderQuiz(cat); updateProgressBar(cat); updateHomeProgress();
+  window.scrollTo(0, 0);
+}
+
+/* ===== NAVIGATION ===== */
+let current = null;
+const $ = id => document.getElementById(id);
+function buildHome(){
+  $("cats").innerHTML = "";
+  categories.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "cat"; b.id = "hp-" + c.key;
+    b.innerHTML = '<b></b><div class="meta"><span class="t"></span><span class="d"></span></div><div class="bar"><i></i></div>';
+    b.querySelector("b").textContent = c.title;
+    b.addEventListener("click", () => openCategory(c.key));
+    $("cats").appendChild(b);
+  });
+  updateHomeProgress();
+}
+function openCategory(cat){
+  current = cat;
+  $("qTitle").textContent = categories.find(c => c.key === cat).title;
+  renderQuiz(cat); updateProgressBar(cat);
+  $("home").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function goHome(){
+  current = null; updateHomeProgress();
+  $("quiz").classList.add("hidden"); $("home").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+/* ===== QUIZ RENDERING ===== */
+function renderQuiz(cat){
+  const feed = $("feed"); feed.innerHTML = "";
+  const saved = progress[cat] || {};
+  quizData[cat].forEach((q, i) => {
+    const card = document.createElement("section");
+    card.className = "q"; card.dataset.id = q.id;
+    const n = document.createElement("div"); n.className = "qn"; n.textContent = "Question " + (i + 1);
+    const t = document.createElement("div"); t.className = "qt"; t.dir = "auto"; t.textContent = q.question;
+    card.append(n, t);
+    if(q.lab){ const l = document.createElement("div"); l.className = "lab"; l.dir = "auto"; l.textContent = q.lab; card.append(l); }
+    const o = document.createElement("div"); o.className = "opts";
+    q.options.forEach((txt, k) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.type = "button"; b.dir = "auto";
+      const mk = document.createElement("span"); mk.className = "mk";
+      const tx = document.createElement("span"); tx.textContent = txt;
+      b.append(mk, tx);
+      b.addEventListener("click", () => answer(cat, q, card, k, true));
+      o.appendChild(b);
+    });
+    card.appendChild(o); feed.appendChild(card);
+    if(q.id in saved) answer(cat, q, card, saved[q.id], false);
+  });
+}
+
+/* ===== ANSWER VALIDATION ===== */
+function answer(cat, q, card, k, fresh){
+  if(card.querySelector(".res")) return;
+  const btns = card.querySelectorAll(".opt"), right = k === q.correctAnswer;
+  btns.forEach((b, j) => {
+    b.disabled = true;
+    if(j === q.correctAnswer){ b.classList.add("ok"); b.querySelector(".mk").textContent = "✓"; }
+    else if(j === k){ b.classList.add("bad"); b.querySelector(".mk").textContent = "✗"; }
+    else b.classList.add("dim");
+  });
+  const res = document.createElement("div"); res.className = "res";
+  const st = document.createElement("div"); st.className = "st " + (right ? "ok" : "bad");
+  st.textContent = right ? "✓ Correct — إجابة صحيحة" : "✗ Wrong — إجابة خاطئة"; st.dir = "ltr";
+  const ex = document.createElement("div"); ex.className = "ex";
+  const sg = document.createElement("strong"); sg.textContent = "التوضيح: ";
+  ex.append(sg, document.createTextNode(q.explanation));
+  res.append(st, ex);
+  if(q.pages && q.pages.length){
+    const s = document.createElement("div"); s.className = "src";
+    s.textContent = "المصدر: صفحة " + q.pages.join(" و "); res.appendChild(s);
+  }
+  card.appendChild(res);
+  if(fresh){
+    (progress[cat] = progress[cat] || {})[q.id] = k; saveProgress(progress);
+    updateProgressBar(cat); playSound(right);
+  }
+}
+
+/* ===== AUDIO FEEDBACK (Web Audio, created after first user gesture) ===== */
+let ac = null;
+function tone(f, start, dur, type, vol){
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + start;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function playSound(ok){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === "suspended") ac.resume();
+    if(ok){ tone(660, 0, .14, "sine", .12); tone(880, .1, .2, "sine", .12); }
+    else { tone(230, 0, .16, "triangle", .14); tone(170, .12, .22, "triangle", .14); }
+  }catch(e){}
+}
+document.addEventListener("pointerdown", () => { try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); }catch(e){} }, {once:true, passive:true});
+
+/* ===== HEART PARTICLE EFFECT ===== */
+const heartColors = ["#c9735a","#d99a9a","#d8b894","#8b6b4f","#f0b99b"];
+document.addEventListener("pointerdown", e => {
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || !document.body.animate) return;
+  for(let i = 0; i < 8; i++){
+    const h = document.createElement("span");
+    h.className = "heart"; h.textContent = "♥";
+    h.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+    h.style.fontSize = (10 + Math.random() * 12) + "px";
+    document.body.appendChild(h);
+    const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 46, r = (Math.random() - .5) * 70, s = .7 + Math.random() * .8;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 24;
+    const an = h.animate([
+      {transform:`translate(${e.clientX}px,${e.clientY}px) scale(.3) rotate(0deg)`, opacity:1},
+      {transform:`translate(${e.clientX + dx}px,${e.clientY + dy}px) scale(${s}) rotate(${r}deg)`, opacity:0}
+    ], {duration: 650 + Math.random() * 350, easing:"cubic-bezier(.2,.7,.3,1)"});
+    an.onfinish = () => h.remove();
+  }
+}, {passive:true});
+
+/* ===== INIT ===== */
+$("homeBtn").addEventListener("click", goHome);
+$("resetBtn").addEventListener("click", () => $("ov").classList.remove("hidden"));
+$("noBtn").addEventListener("click", () => $("ov").classList.add("hidden"));
+$("yesBtn").addEventListener("click", () => { $("ov").classList.add("hidden"); if(current) resetCategoryProgress(current); });
+buildHome();
+</script>
+</body>
+</html>
